@@ -1,12 +1,65 @@
 # Panduan desain Wealth Tracker
 
-Dasar: ui-ux-pro-max, gaya Minimalism & Swiss (variance 4, motion 2, density 6).
+Arah A, "private bank yang tenang": kertas hangat, satu hijau tua sebagai aksen, angka yang besar dan rapi, tanpa hiasan. Aplikasi ini harus terasa seperti buku besar pribadi, bukan dasbor trading.
 
-- **Warna:** hanya token di `src/app/globals.css`; navy untuk net worth, biru untuk aksi. Warna kelas aset tetap (`CLASS_COLORS`). Tanpa emas sebagai aksen dan tanpa efek kaca.
-- **Font:** IBM Plex Sans 400/500/600, angka `tabular-nums`, isi minimal 14px, input 16px.
-- **Komponen:** `PageHeader`, `SectionTitle`, `StatCards`, `Stat`, `Badge`, `Meter`, `Empty`, `Modal`, `ActionForm`, `DeleteButton`.
-- **Form:** label terlihat, error di bawah kolom, isian tidak hilang saat gagal. Tambah/ubah lewat `Modal`, hapus selalu lewat `DeleteButton`.
+## Token
+
+Semua warna hanya lewat token di `src/app/globals.css` (terang dan gelap mengikuti sistem). Jangan menulis hex di komponen, kecuali panel merek di halaman masuk yang memang selalu hijau.
+
+| Token | Terang | Gelap | Dipakai untuk |
+| --- | --- | --- | --- |
+| `page` | #f6f4ef | #0e0f0d | latar halaman |
+| `surface` | #ffffff | #161714 | kartu, dialog |
+| `sunk` | #efece5 | #1c1d1a | baris grup, isian sekunder |
+| `ink` / `muted` | #141413 / #5b5a55 | #f2f0ea / #a8a69f | teks utama / pendukung |
+| `line` / `control` | #e4e0d6 / #8c887e | #2a2b27 / #6e6b64 | garis / batas kontrol |
+| `accent` | #1f4d3a | #7fc4a0 | satu-satunya warna aksi |
+| `positive` / `negative` / `warning` | #2f6b3f / #a63d2f / #8a5e0e | #7fc48a / #f09a8a / #e7b65a | status, selalu disertai ikon atau teks |
+| `series-1..6` | hijau, biru, terakota, emas, ungu, abu | versi terang | kelas aset dan grafik |
+
+Teks di atas `accent` memakai `text-on-accent`, bukan `text-white`.
+
+## Huruf
+
+- **Geist** untuk antarmuka dan angka (`tabular-nums`). Isi 15px, label 13px, catatan 12px. Input minimal 16px di ponsel.
+- **Instrument Serif** (`font-display`) hanya untuk judul halaman, sapaan, angka utama (kekayaan bersih, skor, uang bebas), dan judul dialog.
+- Label kecil berhuruf kapital memakai kelas `eyebrow`.
+
+## Uang
+
+- Selalu lewat `<Money>`: "Rp" kecil dan redup, angka tabular, minus memakai "−", sen IDR disembunyikan kecuali `precise`.
+- `signed` untuk perubahan, `display` untuk angka utama.
+- `<Delta>` untuk naik/turun dengan panah, teks tersembunyi untuk pembaca layar, dan `inverse` untuk pengeluaran. Persen di bawah 0,05% tidak ditampilkan.
+- Bulan berjalan belum lengkap, jadi dibandingkan dengan total bulan lalu, bukan dengan persen naik/turun.
+- Mode privat: atribut `data-privat` di `<html>` mengaburkan semua `.money`. Tombol mata di header, pintasan H, tersimpan di `localStorage`.
+- Isian uang menerima singkatan: 35rb, 250k, 1,5jt, 2m (miliar).
+
+## Komponen
+
+`PageHeader`, `SectionTitle`, `StatCards` + `Stat`, `Badge`, `Meter`, `Empty`, `Disclosure`, `Loading` (varian overview, list, form), `Money`, `Delta`, `Modal`, `ActionForm`, `Field`, `Select`, `ChipGroup`, `DeleteButton`, `NetWorthHero`, `AllocationBar`, `CashflowBars`.
+
+Kelas: `card` (rounded-2xl, garis tipis, tanpa bayangan), `btn`, `btn-line`, `btn-quiet`, `btn-danger`, `chip`, `segmented`, `rows`, `input`, `link`, `label`, `eyebrow`.
+
+## Pola
+
+- **Daftar aset dan transaksi:** satu kartu, dikelompokkan (kelas aset, tanggal) dengan baris grup berlatar `sunk`, baris dipisah garis tipis.
+- **Pilihan sedikit** (jenis, rekening, kategori, rentang grafik): `chip` atau `segmented`, bukan dropdown.
+- **Tambah/ubah:** lewat `Modal`. Di ponsel tampil sebagai lembar dari bawah, di layar lebar sebagai kartu di tengah. Hapus selalu lewat `DeleteButton`.
+- **Form:** label terlihat, error di bawah kolom dengan warna `negative`, isian tidak hilang saat gagal, tombol simpan menunjukkan proses.
 - **Status:** ikon + teks, tidak pernah warna saja.
-- **Grafik:** celah 2px, legenda, tooltip, dan tabel nilai.
-- **Aksesibilitas:** kontras teks 4,5:1, garis kontrol 3:1, target 44px, fokus terlihat, reduced-motion, tidak meluap di 320px dan teks 200%.
-- **Navigasi HP:** maksimal 5 menu bawah, isi diberi jarak aman.
+- **Grafik:** garis atau batang tipis, satu warna aksen untuk data yang sedang dilihat, sisanya redup. Selalu ada legenda dan tabel nilai untuk pembaca layar.
+- **Pengaturan:** kartu dua kolom, judul dan penjelasan di kiri, isian di kanan.
+
+## Navigasi dan pintasan
+
+- Sidebar dikelompokkan Keuangan, Rencana, Alat, dengan menu akun di bawah.
+- Ponsel: 4 menu bawah + tombol Catat di tengah. Sisanya di halaman Lainnya.
+- Ctrl/⌘ K membuka pencarian menu dan aksi, N membuka Catat, H menyembunyikan saldo. Pintasan huruf tidak aktif saat sedang mengetik.
+
+## Gerak
+
+Masuk halaman memakai `rise`, `rise-2`, `rise-3` (320 ms, `--ease-out`). Dialog 200 ms. Semua gerak mati saat `prefers-reduced-motion`.
+
+## Aksesibilitas
+
+Kontras teks 4,5:1, garis kontrol 3:1, target sentuh 40 sampai 44px, fokus terlihat, tidak meluap di lebar 320px dan teks 200%.

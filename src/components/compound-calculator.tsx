@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { capitalSources, saveGoal } from "@/app/(app)/actions";
 import { ActionForm, Field, Select } from "./form";
+import { Money } from "./ui";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { calculateCompound, FREQUENCIES, type Frequency } from "@/lib/compound";
 import { formatCompact, formatPercent, formatRupiah, parseMoney, todayJakarta } from "@/lib/format";
@@ -68,7 +69,7 @@ export function CompoundCalculator() {
             {Object.keys(FREQUENCIES).map((name) => <option key={name}>{name}</option>)}
           </select>
         </label>
-        <p aria-live="polite" className="self-end text-sm text-danger">{error}</p>
+        <p aria-live="polite" className="self-end text-sm text-negative">{error}</p>
         <div className="sm:col-span-full">
           {sources?.length ? (
             <label className="block">
@@ -80,7 +81,7 @@ export function CompoundCalculator() {
             </label>
           ) : (
             <button
-              type="button" className="btn-quiet border border-control" disabled={loading}
+              type="button" className="btn-line" disabled={loading}
               onClick={() => start(async () => {
                 try {
                   const list = await capitalSources();
@@ -100,10 +101,10 @@ export function CompoundCalculator() {
         <>
           <section className="card space-y-4" aria-label="Hasil">
             <div>
-              <p className="text-sm text-muted">Nilai akhir setelah {values.years} tahun</p>
-              <p className="text-3xl font-semibold break-words">{formatRupiah(result.last.total)}</p>
+              <p className="eyebrow">Nilai akhir setelah {values.years} tahun</p>
+              <p className="mt-1 font-display text-[2.75rem] leading-none break-words md:text-[3.5rem]"><Money value={result.last.total} display /></p>
             </div>
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line *:bg-sunk *:px-4 *:py-3 lg:grid-cols-3">
               {[
                 ["Total kontribusi", formatRupiah(result.last.contributed)],
                 ["Total bunga", formatRupiah(result.last.interest)],
@@ -113,15 +114,15 @@ export function CompoundCalculator() {
                 ["Rata-rata pertumbuhan per bulan", formatRupiah(result.averageMonthlyGrowth)],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="font-semibold">{value}</dd>
+                  <dt className="text-[13px] text-muted">{label}</dt>
+                  <dd className="font-semibold num">{value}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
           <section className="card space-y-3">
-            <h2 className="text-lg font-semibold">Jadikan tujuan</h2>
+            <h2 className="font-medium">Jadikan tujuan</h2>
             {goalDate ? (
               <ActionForm
                 action={saveGoal} submit="Simpan tujuan"
@@ -136,7 +137,7 @@ export function CompoundCalculator() {
               </ActionForm>
             ) : (
               <button
-                type="button" className="btn-quiet border border-control"
+                type="button" className="btn-line"
                 onClick={() => {
                   const [y, m, d] = todayJakarta().split("-");
                   const day = m === "02" && d === "29" ? "28" : d;
@@ -147,7 +148,7 @@ export function CompoundCalculator() {
           </section>
 
           <section className="card">
-            <h2 className="text-lg font-semibold">Proyeksi nilai</h2>
+            <h2 className="font-medium">Proyeksi nilai</h2>
             <ul className="my-3 flex flex-wrap gap-4 text-sm text-muted">
               {Object.values(SERIES).map(([label, color]) => (
                 <li key={label} className="flex items-center gap-2">
@@ -164,7 +165,7 @@ export function CompoundCalculator() {
                   <Tooltip
                     labelFormatter={(year) => `Tahun ${year}`}
                     formatter={(value) => formatRupiah(Number(value))}
-                    contentStyle={{ background: "var(--surface)", borderColor: "var(--line)", borderRadius: 8 }}
+                    contentStyle={{ background: "var(--surface)", borderColor: "var(--line)", borderRadius: 12, fontSize: 13 }}
                     itemStyle={{ color: "var(--ink)" }}
                     cursor={{ stroke: "var(--muted)" }}
                   />
@@ -179,11 +180,11 @@ export function CompoundCalculator() {
             </div>
           </section>
 
-          <section className="card">
-            <h2 className="mb-3 font-medium">Tabel tahunan</h2>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel tahunan">
+          <details className="card group">
+            <summary className="flex cursor-pointer list-none items-center justify-between font-medium">Tabel tahunan<span className="text-sm font-normal text-accent group-open:hidden">Tampilkan</span><span className="hidden text-sm font-normal text-accent group-open:inline">Sembunyikan</span></summary>
+            <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel tahunan">
               <table className="w-full text-right text-sm whitespace-nowrap tabular-nums">
-                <thead className="text-muted">
+                <thead className="text-[12px] tracking-[0.06em] text-muted uppercase">
                   <tr>
                     {["Tahun", "Total kontribusi", "Total bunga", "Total pertumbuhan", "Nilai total"].map((head) => (
                       <th key={head} scope="col" className="px-3 py-2 font-medium first:text-left">{head}</th>
@@ -203,10 +204,10 @@ export function CompoundCalculator() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </details>
         </>
       )}
-      <p className="text-sm text-muted">
+      <p className="text-[13px] text-muted">
         Proyeksi ini bukan jaminan hasil dan belum menghitung inflasi, pajak, atau biaya. Kontribusi digabung dan
         masuk di akhir tiap periode compounding.
       </p>

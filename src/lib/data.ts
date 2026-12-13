@@ -173,6 +173,7 @@ export const getOverview = cache(async () => {
     liquid: sum(cash.filter((a) => a.kind !== "credit_card").map((a) => Math.max(0, a.idr ?? 0))),
     monthlyDebt: sum(loans.map((l) => (l.remaining > 0 ? l.payment : 0))),
     assets, liabilities, topClassShare: invested > 0 ? top.value / invested : null,
+    overdue: loans.some((l) => l.remaining > 0) ? loans.filter((l) => l.unpaid > 0.5 && l.days !== null && l.days < 0).length : undefined,
   };
   const actions = monthlyActions({
     ...health, topClassLabel: invested > 0 ? top.label : null,

@@ -50,7 +50,20 @@ export function parseNumber(input: string, decimals: number): string | null {
   const value = match[1].replaceAll(".", "") + (match[2] ? `.${match[2]}` : "");
   return Math.abs(Number(value)) <= 1e13 ? value : null;
 }
-export const parseMoney = (input: string) => parseNumber(input, 2);
+const SCALE: Record<string, number> = { rb: 1e3, ribu: 1e3, k: 1e3, jt: 1e6, juta: 1e6, m: 1e9, miliar: 1e9 };
+
+/** "35rb", "8,5jt", "1.2 juta" -> angka penuh. null jika bukan singkatan. */
+function parseShorthand(input: string): string | null {
+  const match = /^(-?)(\d+(?:[.,]\d+)?)(rb|ribu|k|jt|juta|m|miliar)$/.exec(input.replace(/^\s*Rp/i, "").replace(/\s/g, "").toLowerCase());
+  if (!match) return null;
+  const value = Math.round(Number(match[2].replace(",", ".")) * SCALE[match[3]] * 100) / 100;
+  if (!Number.isFinite(value) || value > 1e13) return null;
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(2);
+  return match[1] + text;
+}
+
+/** Uang menerima singkatan sehari-hari seperti 35rb atau 8,5jt. */
+export const parseMoney = (input: string) => parseShorthand(input) ?? parseNumber(input, 2);
 
 /** Kebalikan parseMoney, untuk mengisi form ubah. */
 export const moneyToInput = (value: string | number) =>

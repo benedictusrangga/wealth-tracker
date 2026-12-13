@@ -24,17 +24,20 @@ export function Modal({ title, trigger, className = "btn-line", label, children 
         type="button" className={className} aria-label={label} aria-haspopup="dialog"
         onClick={() => { setNote(""); setOpen(true); ref.current?.showModal(); }}
       >{trigger}</button>
-      <span role="status" className="self-center text-sm text-success empty:hidden">{note}</span>
+      <span role="status" className="self-center text-sm text-positive empty:hidden">{note}</span>
       <dialog
         ref={ref} aria-labelledby={id}
         onClose={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
-        className="m-auto max-h-[min(92dvh,48rem)] w-[min(100vw-1.5rem,40rem)] overflow-y-auto rounded-xl border border-line bg-surface p-0 text-left whitespace-normal text-ink"
+        className="modal max-h-[min(92dvh,48rem)] overflow-y-auto border border-line bg-surface p-0 text-left whitespace-normal text-ink shadow-[0_24px_64px_-24px_rgb(20_20_19/0.35)]"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-5 py-3">
-          <h2 id={id} className="min-w-0 text-lg font-semibold break-words">{title}</h2>
-          <button type="button" className="btn-quiet shrink-0" aria-label="Tutup" onClick={() => close()}><X aria-hidden size={20} /></button>
+        <div className="sticky top-0 z-10 bg-surface/95 px-5 pt-2 pb-3 backdrop-blur sm:px-6 sm:pt-4">
+          <span aria-hidden className="mx-auto mb-2 block h-1 w-10 rounded-full bg-line sm:hidden" />
+          <div className="flex items-center justify-between gap-3">
+            <h2 id={id} className="min-w-0 font-display text-[1.625rem] leading-tight break-words">{title}</h2>
+            <button type="button" className="btn-quiet -mr-2 size-10 shrink-0 justify-center p-0" aria-label="Tutup" onClick={() => close()}><X aria-hidden size={20} /></button>
+          </div>
         </div>
-        <div className="space-y-5 p-5"><Close value={close}>{open && children}</Close></div>
+        <div className="space-y-5 px-5 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6"><Close value={close}>{open && children}</Close></div>
       </dialog>
     </div>
   );

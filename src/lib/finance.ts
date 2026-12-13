@@ -82,6 +82,8 @@ export type HealthInput = {
   assets: number;
   liabilities: number;
   topClassShare: number | null;
+  /** Jumlah cicilan yang lewat jatuh tempo; undefined jika tidak punya cicilan. */
+  overdue?: number;
 };
 
 /** Komponen tanpa data dikeluarkan, lalu bobot sisanya diskalakan. */
@@ -90,7 +92,7 @@ export function healthScore(x: HealthInput) {
   const pct = (n: number) => `${Math.round(n * 100)}%`;
   if (x.income > 0) {
     const rate = (x.income - x.expense) / x.income;
-    parts.push({ label: "Savings rate", weight: 30, score: clamp((rate / 0.2) * 100), detail: `${pct(rate)} (target 20%)` });
+    parts.push({ label: "Rasio tabungan", weight: 30, score: clamp((rate / 0.2) * 100), detail: `${pct(rate)} (target 20%)` });
     const dsr = x.monthlyDebt / x.income;
     parts.push({ label: "Beban cicilan", weight: 20, score: clamp(((0.5 - dsr) / 0.2) * 100), detail: `${pct(dsr)} dari pemasukan (batas sehat 30%)` });
   }
@@ -105,12 +107,24 @@ export function healthScore(x: HealthInput) {
     const ratio = x.liabilities / x.assets;
     parts.push({ label: "Utang terhadap aset", weight: 10, score: clamp((1 - ratio) * 100), detail: pct(ratio) });
   }
+  if (x.overdue !== undefined) {
+    parts.push({
+      label: "Ketepatan bayar", weight: 15, score: x.overdue > 0 ? 0 : 100,
+      detail: x.overdue > 0 ? `${x.overdue} cicilan lewat jatuh tempo` : "Semua cicilan tepat waktu",
+    });
+  }
   if (parts.length < 2) return { score: null, parts };
+  // Skor tidak boleh terlihat "Baik" selama ada cicilan terlambat.
+  if (x.overdue) {
+    const weight = parts.reduce((s, p) => s + p.weight, 0);
+    const raw = Math.round(parts.reduce((s, p) => s + p.score * p.weight, 0) / weight);
+    return { score: Math.min(raw, 74), parts };
+  }
   const weight = parts.reduce((s, p) => s + p.weight, 0);
   return { score: Math.round(parts.reduce((s, p) => s + p.score * p.weight, 0) / weight), parts };
 }
 
-export type Action = { title: string; reason: string; href: string };
+export type Action = { title: string; reason: string; href: string; tone: "bad" | "warn" | "neutral" };
 
 export type ActionInput = HealthInput & {
   topClassLabel: string | null;
@@ -128,22 +142,22 @@ export type ActionInput = HealthInput & {
 export function monthlyActions(x: ActionInput): Action[] {
   const r = x.rupiah;
   const out: Action[] = [];
-  const add = (title: string, reason: string, href: string) => out.push({ title, reason, href });
+  const add = (title: string, reason: string, href: string, tone: Action["tone"] = "neutral") => out.push({ title, reason, href, tone });
 
   for (const d of x.dueSoon) {
-    if (d.days < 0) add(`Bayar ${d.name}, sudah lewat jatuh tempo`, `Terlambat ${-d.days} hari, sebesar ${r(d.amount)}.`, "/utang");
-    else add(`Siapkan pembayaran ${d.name}`, `Jatuh tempo ${d.days === 0 ? "hari ini" : `${d.days} hari lagi`}, sebesar ${r(d.amount)}.`, "/utang");
+    if (d.days < 0) add(`Bayar ${d.name}, sudah lewat jatuh tempo`, `Terlambat ${-d.days} hari, sebesar ${r(d.amount)}.`, "/utang", "bad");
+    else add(`Siapkan pembayaran ${d.name}`, `Jatuh tempo ${d.days === 0 ? "hari ini" : `${d.days} hari lagi`}, sebesar ${r(d.amount)}.`, "/utang", "warn");
   }
   if (x.income > 0 && x.expense > x.income) {
-    add("Tutup selisih pengeluaran", `Rata-rata pengeluaran ${r(x.expense)}, di atas pemasukan ${r(x.income)} per bulan.`, "/arus-kas");
+    add("Tutup selisih pengeluaran", `Rata-rata pengeluaran ${r(x.expense)}, di atas pemasukan ${r(x.income)} per bulan.`, "/arus-kas", "bad");
   } else if (x.income > 0 && (x.income - x.expense) / x.income < 0.2) {
     add("Pertimbangkan menaikkan tabungan ke 20%", `Perlu tambahan sekitar ${r(0.2 * x.income - (x.income - x.expense))} per bulan.`, "/arus-kas");
   }
   if (x.expense > 0 && x.liquid < 3 * x.expense) {
-    add("Perkuat dana darurat", `Kas ${r(x.liquid)} belum mencapai 3 bulan pengeluaran (${r(3 * x.expense)}).`, "/tujuan");
+    add("Perkuat dana darurat", `Kas ${r(x.liquid)} belum mencapai 3 bulan pengeluaran (${r(3 * x.expense)}).`, "/tujuan", "warn");
   }
   if (x.income > 0 && x.monthlyDebt / x.income > 0.3) {
-    add("Tahan dulu utang baru", `Cicilan ${r(x.monthlyDebt)} melebihi 30% pemasukan bulanan.`, "/utang");
+    add("Tahan dulu utang baru", `Cicilan ${r(x.monthlyDebt)} melebihi 30% pemasukan bulanan.`, "/utang", "warn");
   }
   for (const o of x.overspend.slice(0, 1)) {
     add(`Periksa pengeluaran ${o.name}`, `${r(o.now)} bulan ini, dibanding ${r(o.before)} sepanjang bulan lalu.`, "/arus-kas");
@@ -161,7 +175,7 @@ export function monthlyActions(x: ActionInput): Action[] {
   const fill = (when: boolean, title: string, reason: string, href: string) => {
     if (when && out.length < 3) add(title, reason, href);
   };
-  fill(x.income === 0, "Catat pemasukan", "Skor dan savings rate memerlukan data pemasukan.", "/catat");
+  fill(x.income === 0, "Catat pemasukan", "Skor dan rasio tabungan memerlukan data pemasukan.", "/catat");
   fill(x.expense === 0, "Catat pengeluaran", "Dana darurat dihitung dari rata-rata pengeluaran.", "/catat");
   fill(!x.hasGoals, "Buat satu tujuan", "Target dan tanggal membantu menentukan setoran bulanan.", "/tujuan");
   fill(!x.hasHoldings, "Catat investasi Anda", "Belum ada investasi, jadi diversifikasi belum dinilai.", "/aset");

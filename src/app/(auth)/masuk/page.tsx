@@ -10,7 +10,7 @@ type Props = { searchParams: Promise<{ info?: string | string[] }> };
 async function Notice({ searchParams }: Props) {
   if ((await searchParams).info !== "tautan") return null;
   return (
-    <p role="alert" className="text-sm text-danger">
+    <p role="alert" className="rounded-xl bg-negative-soft px-3.5 py-2.5 text-sm text-negative">
       Tautan tidak valid atau kedaluwarsa. Buka di browser yang sama dengan saat meminta, atau minta ulang.
     </p>
   );
@@ -19,7 +19,10 @@ async function Notice({ searchParams }: Props) {
 export default function Page({ searchParams }: Props) {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Masuk</h1>
+      <div className="space-y-1.5">
+        <h1 className="font-display text-[2.375rem] leading-tight">Selamat datang kembali</h1>
+        <p className="text-sm text-muted">Masuk untuk melihat kekayaan bersih Anda hari ini.</p>
+      </div>
       <Suspense>
         <Notice searchParams={searchParams} />
       </Suspense>
@@ -31,10 +34,10 @@ export default function Page({ searchParams }: Props) {
           { name: "password", label: "Kata sandi", autoComplete: "current-password" },
         ]}
       />
-      <p className="flex justify-between text-sm">
-        <Link className="link" href="/daftar">Buat akun</Link>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="text-muted">Belum punya akun? <Link className="link" href="/daftar">Daftar gratis</Link></span>
         <Link className="link" href="/lupa-sandi">Lupa kata sandi?</Link>
-      </p>
+      </div>
     </>
   );
 }

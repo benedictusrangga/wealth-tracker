@@ -1,102 +1,189 @@
 @import "tailwindcss";
 
+/*
+ * Arah A: private bank yang tenang. Kertas hangat, tinta hampir hitam, satu aksen hijau tua.
+ * Semua warna lewat token ini. Kontras teks ≥ 4,5:1, garis kontrol ≥ 3:1 (terang dan gelap).
+ */
 :root {
   color-scheme: light dark;
-  --page: #f8fafc;
+  --page: #f6f4ef;
   --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #e2e8f0;
-  --control: #7c8aa0;
-  --accent: #1d56b0;
+  --sunk: #efece5;
+  --ink: #141413;
+  --muted: #5b5a55;
+  --line: #e4e0d6;
+  --control: #8c887e;
+  --accent: #1f4d3a;
+  --accent-hover: #173c2d;
+  --accent-soft: #e3ece5;
   --on-accent: #ffffff;
-  --danger: #b42323;
-  --success: #006c10;
-  --warn: #8a5200;
-  --soft: #eef3fa;
-  --hero: #0f2347;
-  --on-hero: #ffffff;
-  --hero-muted: #c3d2ea;
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-4: #f2a600;
-  --series-5: #ee7fac;
-  --series-6: #008a17;
+  --positive: #2f6b3f;
+  --negative: #a63d2f;
+  --warning: #8a5e0e;
+  --negative-soft: #f6e4e0;
+  --warning-soft: #f4ead6;
+  --positive-soft: #e2eedf;
+  --overlay: rgb(20 20 19 / 0.45);
+  /* Kelas aset: tenang dan bisa dibedakan, ≥ 3:1 terhadap permukaan. */
+  --series-1: #1f4d3a;
+  --series-2: #3e6a8a;
+  --series-3: #b4583a;
+  --series-4: #9a7516;
+  --series-5: #6e4c7a;
+  --series-6: #7a756b;
+  --chart-fill: rgb(31 77 58 / 0.14);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0a111f;
-    --surface: #121b2d;
-    --ink: #e8eef7;
-    --muted: #a3b1c6;
-    --line: #27344b;
-    --control: #70809b;
-    --accent: #7db4f5;
-    --on-accent: #0a111f;
-    --danger: #f5a0a0;
-    --success: #62d06a;
-    --warn: #f0b95a;
-    --soft: #1b2740;
-    --hero: #16294d;
-    --on-hero: #f4f8ff;
-    --hero-muted: #bccce6;
-    --series-1: #338ced;
-    --series-2: #e76624;
-    --series-3: #00a888;
-    --series-4: #d28e05;
-    --series-5: #e24d8b;
-    --series-6: #0aac23;
+    --page: #0e0f0d;
+    --surface: #161714;
+    --sunk: #1c1d1a;
+    --ink: #f2f0ea;
+    --muted: #a8a69f;
+    --line: #2a2b27;
+    --control: #6e6b64;
+    --accent: #7fc4a0;
+    --accent-hover: #96d2b2;
+    --accent-soft: #1d2b23;
+    --on-accent: #0e0f0d;
+    --positive: #7fc48a;
+    --negative: #f09a8a;
+    --warning: #e7b65a;
+    --negative-soft: #2e1c18;
+    --warning-soft: #2b2416;
+    --positive-soft: #1b2a1d;
+    --overlay: rgb(0 0 0 / 0.6);
+    --series-1: #7fc4a0;
+    --series-2: #8fb3cf;
+    --series-3: #e0937a;
+    --series-4: #d9b45a;
+    --series-5: #b69ac2;
+    --series-6: #a9a398;
+    --chart-fill: rgb(127 196 160 / 0.16);
   }
 }
 
 @theme inline {
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-control: var(--control);
-  --color-warn: var(--warn);
-  --color-soft: var(--soft);
-  --color-hero: var(--hero);
-  --color-on-hero: var(--on-hero);
-  --color-hero-muted: var(--hero-muted);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
-  --color-danger: var(--danger);
-  --color-success: var(--success);
-  --font-sans: var(--font-plex);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-warning: var(--warning);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning-soft: var(--warning-soft);
+  /* Nama lama tetap ada agar komponen lama tidak rusak. */
+  --color-soft: var(--sunk);
+  --color-success: var(--positive);
+  --color-danger: var(--negative);
+  --color-warn: var(--warning);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-serif), ui-serif, Georgia, serif;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+html {
+  background: var(--page);
+  scroll-padding-block: 5rem 6rem;
+  -webkit-text-size-adjust: 100%;
+}
 body {
   background: var(--page);
   color: var(--ink);
-  font-family: var(--font-plex), sans-serif;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 @layer components {
-  .card { @apply rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(15_23_42/0.05)]; }
-  .label { @apply mb-1 block text-sm font-medium; }
-  .input { @apply min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base; }
-  .btn, .btn-danger { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 font-medium text-on-accent hover:opacity-90 active:opacity-80 disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-danger { @apply bg-danger text-surface; }
-  .btn-quiet { @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-soft active:bg-line disabled:opacity-60; }
-  .btn-line { @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-control px-3 py-2 text-sm font-medium hover:bg-soft active:bg-line disabled:opacity-60; }
-  .btn, .btn-quiet, .btn-line { @apply transition duration-150; }
-  .link { @apply text-accent underline-offset-4 hover:underline; }
+  .card { @apply rounded-2xl border border-line bg-surface p-5 md:p-6; }
+  .label { @apply mb-1.5 block text-[13px] font-medium text-muted; }
+  .eyebrow { @apply text-xs font-medium tracking-[0.06em] text-muted uppercase; }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .input {
+    @apply min-h-11 w-full rounded-[10px] border border-control bg-surface px-3 py-2 text-base text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted;
+  }
+  .input:hover { border-color: var(--muted); }
+  .input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .input[aria-invalid="true"] { border-color: var(--negative); }
+  .btn, .btn-danger, .btn-line, .btn-quiet {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+  }
+  .btn { @apply bg-accent text-on-accent hover:bg-(--accent-hover); }
+  .btn-danger { @apply bg-negative text-surface hover:opacity-90; }
+  .btn-line { @apply border border-line bg-surface text-ink hover:border-control hover:bg-sunk; }
+  .btn-quiet { @apply px-3 text-ink hover:bg-sunk; }
+  .link { @apply font-medium text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent; }
+  .chip {
+    @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-sm whitespace-nowrap text-ink transition-colors duration-150 hover:border-control;
+  }
+  .chip[aria-pressed="true"], .chip[aria-current="page"], .chip:has(input:checked) {
+    @apply border-accent bg-accent-soft font-medium text-accent;
+  }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .segmented { @apply inline-flex rounded-[10px] border border-line bg-sunk p-0.5; }
+  .segmented > * {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-3 text-sm whitespace-nowrap text-muted transition-colors duration-150 hover:text-ink;
+  }
+  .segmented > [aria-pressed="true"], .segmented > [aria-current="page"], .segmented > :has(input:checked) {
+    @apply bg-surface font-medium text-ink shadow-[0_1px_2px_rgb(20_20_19/0.08)];
+  }
+  .segmented > :has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rows > * + * { border-top: 1px solid var(--line); }
 }
 
-:where(a, button, input, select, summary, [tabindex]):focus-visible {
+/* Uang: "Rp" lebih kecil dan tenang, angka tabular. */
+.money { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.money .cur { color: var(--muted); font-size: 0.8em; margin-right: 0.2em; font-weight: 400; }
+.money-display .cur { font-family: var(--font-geist), ui-sans-serif, sans-serif; font-size: 0.36em; margin-right: 0.35em; vertical-align: 1.05em; letter-spacing: 0.02em; }
+html[data-privat] .money { filter: blur(0.42em); user-select: none; }
+html[data-privat] .money-display { filter: blur(0.2em); }
+@media (prefers-reduced-motion: no-preference) {
+  .money { transition: filter 200ms var(--ease-out); }
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Gerak: 120/200/320 ms, satu kurva. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { opacity: 0; transform: translateY(16px) scale(0.985); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.rise { animation: rise 320ms var(--ease-out) both; }
+.rise-2 { animation: rise 320ms 60ms var(--ease-out) both; }
+.rise-3 { animation: rise 320ms 120ms var(--ease-out) both; }
+.skeleton {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--sunk) 0%, var(--line) 50%, var(--sunk) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+/* Dialog: lembar dari bawah di ponsel, kartu di tengah di layar lebar. */
+.modal { margin: auto auto 0; width: 100vw; max-width: 100vw; border-radius: 1.25rem 1.25rem 0 0; border-bottom: 0; }
+@media (min-width: 640px) { .modal { margin: auto; width: min(100vw - 2rem, 40rem); border-radius: 1.25rem; border-bottom: 1px solid var(--line); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+dialog[open] { animation: sheet 200ms var(--ease-out); }
+@media (max-width: 639px) { dialog.modal[open] { animation: sheet-up 260ms var(--ease-out); } }
+dialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); }
+dialog[open]::backdrop { animation: fade 200ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
 }
 
-html { scroll-padding-block: 5rem 6rem; }
 h1, h2, h3 { text-wrap: balance; }
-a, button, summary { touch-action: manipulation; }
-dialog::backdrop { background: rgb(2 6 23 / 0.6); }
+p { text-wrap: pretty; }
+a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+summary::-webkit-details-marker { display: none; }
+::selection { background: var(--accent-soft); color: var(--ink); }
 @media (forced-colors: active) { .meter-fill { background: Highlight; } }

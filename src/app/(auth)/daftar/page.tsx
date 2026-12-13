@@ -8,17 +8,20 @@ export const metadata: Metadata = { title: "Daftar" };
 export default function Page() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Buat akun</h1>
+      <div className="space-y-1.5">
+        <h1 className="font-display text-[2.375rem] leading-tight">Buat akun</h1>
+        <p className="text-sm text-muted">Mulai dari rekening yang Anda punya. Butuh waktu sekitar dua menit.</p>
+      </div>
       <AuthForm
         action={signUp}
-        submit="Daftar"
+        submit="Buat akun"
         fields={[
-          { name: "name", label: "Nama", autoComplete: "name" },
+          { name: "name", label: "Nama panggilan", autoComplete: "name" },
           { name: "email", label: "Email", autoComplete: "email" },
-          { name: "password", label: "Kata sandi (minimal 8 karakter)", autoComplete: "new-password" },
+          { name: "password", label: "Kata sandi", autoComplete: "new-password", hint: "Minimal 8 karakter." },
         ]}
       />
-      <Link className="link text-sm" href="/masuk">Sudah punya akun? Masuk</Link>
+      <p className="text-sm text-muted">Sudah punya akun? <Link className="link" href="/masuk">Masuk</Link></p>
     </>
   );
 }

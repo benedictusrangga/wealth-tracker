@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { AiCapture } from "@/components/ai-capture";
 import { DeleteButton } from "@/components/delete-button";
 import { ImportForm } from "@/components/import-form";
-import { Loading, PageHeader } from "@/components/ui";
+import { FileSpreadsheet, Wallet } from "lucide-react";
+import { Empty, Loading, PageHeader, SectionTitle } from "@/components/ui";
 import { getAccounts, getCategories } from "@/lib/data";
 import { fetchAll } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Impor Data" };
 
 async function Import() {
   const [accounts, categories] = await Promise.all([getAccounts(), getCategories()]);
-  if (!accounts.length) return <p className="card"><Link className="link" href="/aset">Tambah rekening</Link> dulu sebelum mengimpor.</p>;
+  if (!accounts.length) return <Empty icon={<Wallet size={22} />} title="Tambahkan rekening dulu" action={<Link className="btn" href="/aset">Tambah rekening</Link>}>Transaksi hasil impor perlu tahu masuk ke rekening mana.</Empty>;
   const supabase = await createClient();
   const batches = await fetchAll<{ id: string; filename: string; created_at: string }>((from, to) =>
     supabase.from("import_batches").select("id, filename, created_at").order("created_at", { ascending: false }).order("id").range(from, to));
@@ -23,12 +24,13 @@ async function Import() {
       <AiCapture accounts={accounts} categories={categories} sources={["mutasi"]} />
       <ImportForm accounts={accounts} />
       {batches.length > 0 && (
-        <section className="card space-y-2">
-          <h2 className="text-lg font-semibold">Riwayat impor</h2>
-          <ul className="divide-y divide-line">
+        <section className="space-y-3">
+          <SectionTitle description="Membatalkan impor menghapus semua transaksi dari file itu.">Riwayat impor</SectionTitle>
+          <ul className="card rows p-0 md:p-0">
             {batches.map((b) => (
-              <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="min-w-0 break-words">{b.filename} · {formatDateTime(b.created_at)}</span>
+              <li key={b.id} className="flex items-center gap-3 px-5 py-3 md:px-6">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-sunk text-muted"><FileSpreadsheet size={16} /></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm">{b.filename}</span><span className="block text-[13px] text-muted">{formatDateTime(b.created_at)}</span></span>
                 <DeleteButton table="import_batches" id={b.id} name={`impor ${b.filename} dan semua transaksinya`} label="Batalkan impor" />
               </li>
             ))}
@@ -42,8 +44,8 @@ async function Import() {
 export default function Page() {
   return (
     <>
-      <PageHeader title="Impor Data" description="Baris pertama harus judul kolom, maksimal 1.000 baris per file. File diproses di browser, lalu hanya baris transaksi yang dikirim." />
-      <Suspense fallback={<Loading />}><Import /></Suspense>
+      <PageHeader title="Impor Data" description="Pindahkan mutasi bank atau catatan lama dalam sekali jalan. File dibaca di browser Anda, lalu hanya baris transaksinya yang disimpan." />
+      <Suspense fallback={<Loading variant="form" />}><Import /></Suspense>
     </>
   );
 }

@@ -12,6 +12,13 @@ it.each([
   ["", null],
   ["abc", null],
   ["99999999999999", null],
+  ["35rb", "35000"],
+  ["8,5jt", "8500000"],
+  ["1.2 juta", "1200000"],
+  ["Rp 50k", "50000"],
+  ["2m", "2000000000"],
+  ["-15rb", "-15000"],
+  ["rb", null],
 ])("parseMoney %s", (input, expected) => expect(parseMoney(input)).toBe(expected));
 
 it("bolak-balik form", () => {

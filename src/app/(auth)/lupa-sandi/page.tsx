@@ -8,7 +8,10 @@ export const metadata: Metadata = { title: "Lupa kata sandi" };
 export default function Page() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Lupa kata sandi</h1>
+      <div className="space-y-1.5">
+        <h1 className="font-display text-[2.375rem] leading-tight">Lupa kata sandi</h1>
+        <p className="text-sm text-muted">Masukkan email akun Anda. Kami kirim tautan untuk membuat kata sandi baru.</p>
+      </div>
       <AuthForm
         action={requestReset}
         submit="Kirim tautan reset"

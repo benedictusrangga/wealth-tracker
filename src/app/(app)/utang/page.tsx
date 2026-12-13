@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { addPayment, saveLoan } from "../actions";
-import { CreditCard, Pencil, Plus } from "lucide-react";
+import { CreditCard, History, Pencil, Plus } from "lucide-react";
 import { DeleteButton } from "@/components/delete-button";
 import { ActionForm, Field, Select } from "@/components/form";
-import { Badge, Empty, Loading, Meter, PageHeader, SectionTitle, Stat, StatCards } from "@/components/ui";
+import { Badge, Empty, Loading, Meter, Money, PageHeader, SectionTitle, Stat, StatCards } from "@/components/ui";
 import { Modal } from "@/components/modal";
-import { getOverview, type Loan } from "@/lib/data";
-import { formatDate, formatMoney, formatRupiah, moneyToInput } from "@/lib/format";
+import { getOverview, type Loan, type Overview } from "@/lib/data";
+import { formatDate, formatPercent, moneyToInput } from "@/lib/format";
 import { LOAN_KINDS } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Utang & Cicilan" };
@@ -25,76 +25,108 @@ function LoanForm({ loan }: { loan?: Loan }) {
   );
 }
 
+function status(l: Overview["loans"][number]) {
+  if (l.due === null) return { tone: "good" as const, text: "Lunas" };
+  if (l.days! < 0) return { tone: "bad" as const, text: `Terlambat ${-l.days!} hari` };
+  if (l.unpaid <= 0.5) return { tone: "good" as const, text: "Sudah dibayar bulan ini" };
+  if (l.days === 0) return { tone: "warn" as const, text: "Jatuh tempo hari ini" };
+  return { tone: l.days! <= 7 ? "warn" as const : "neutral" as const, text: `${l.days} hari lagi` };
+}
+
 async function Loans() {
   const o = await getOverview();
-  const addLoan = <Modal title="Tambah utang" className="btn" trigger={<><Plus aria-hidden size={18} />Tambah utang</>}><LoanForm /></Modal>;
+  const addLoan = <Modal title="Tambah utang" className="btn" trigger={<><Plus aria-hidden size={17} />Tambah utang</>}><LoanForm /></Modal>;
   const cards = o.accounts.filter((a) => a.balance < 0);
   const rupiahAccounts = o.accounts.filter((a) => a.currency === "IDR");
+  const active = o.loans.filter((l) => l.remaining > 0);
+  const monthly = active.reduce((s, l) => s + l.payment, 0);
+  const next = active.filter((l) => l.due && l.unpaid > 0.5).sort((a, b) => a.days! - b.days!)[0];
+  const ratio = o.free.income > 0 ? (monthly / o.free.income) * 100 : null;
   return (
     <>
-      <StatCards>
-          <Stat label="Total utang" value={formatRupiah(o.liabilities)} />
-          <Stat label="Belum dibayar bulan ini" value={formatRupiah(o.free.unpaidDues)} />
+      <StatCards className="rise">
+        <Stat label="Total utang" value={<Money value={o.liabilities} />} sub={<span className="text-muted">Termasuk kartu kredit</span>} />
+        <Stat label="Cicilan per bulan" value={<Money value={monthly} />}
+          sub={ratio !== null && <span className={ratio > 30 ? "text-warning" : "text-muted"}>{formatPercent(ratio, 0)} dari pemasukan bulan ini</span>} />
+        <Stat label="Belum dibayar bulan ini" value={<Money value={o.free.unpaidDues} />} tone={o.free.unpaidDues > 0 ? "" : "text-positive"} />
+        <Stat label="Jatuh tempo berikutnya" value={next ? formatDate(next.due!) : "–"} sub={next && <span className="text-muted">{next.name}</span>} />
       </StatCards>
-      <SectionTitle action={o.loans.length ? addLoan : undefined}>Cicilan & pinjaman</SectionTitle>
-      {!o.loans.length && <Empty icon={<CreditCard size={24} />} title="Belum ada utang" action={addLoan}>Catat KPR, kendaraan, paylater, atau pinjaman lain untuk memantau jatuh tempo.</Empty>}
-      <ul className="space-y-3">
-        {o.loans.map((l) => {
-          const interest = Math.round(l.interest);
-          const principal = Math.min(l.remaining, Math.max(0, l.monthly_payment - interest));
-          return (
-            <li key={l.id} className="card space-y-3">
-              <div className="flex flex-wrap justify-between gap-2">
-                <div>
-                  <h2 className="text-lg font-semibold">{l.name}</h2>
-                  <p className="text-sm text-muted">{LOAN_KINDS[l.kind as keyof typeof LOAN_KINDS]}</p>
+
+      <section className="rise-2 space-y-3">
+        <SectionTitle action={o.loans.length ? addLoan : undefined}>Cicilan & pinjaman</SectionTitle>
+        {!o.loans.length && <Empty icon={<CreditCard size={22} />} title="Belum ada utang" action={addLoan}>Catat KPR, kendaraan, paylater, atau pinjaman lain supaya jatuh temponya terpantau.</Empty>}
+        <ul className="grid gap-4 lg:grid-cols-2">
+          {o.loans.map((l) => {
+            const interest = Math.round(l.interest);
+            const principal = Math.min(l.remaining, Math.max(0, l.monthly_payment - interest));
+            const paid = l.opening_principal > 0 ? (1 - l.remaining / l.opening_principal) * 100 : 100;
+            const st = status(l);
+            return (
+              <li key={l.id} className="card flex flex-col gap-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="truncate font-medium">{l.name}</h3>
+                    <p className="text-[13px] text-muted">{LOAN_KINDS[l.kind as keyof typeof LOAN_KINDS]}{l.annual_rate > 0 && ` · bunga ${formatPercent(l.annual_rate, 2)} per tahun`}</p>
+                  </div>
+                  <Badge tone={st.tone}>{st.text}</Badge>
                 </div>
-                <p className="text-right font-semibold tabular-nums">Sisa {formatRupiah(l.remaining)}</p>
-              </div>
-              <Meter value={(1 - l.remaining / l.opening_principal) * 100} label={`Pokok ${l.name} terbayar`} />
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={l.due === null ? "good" : l.days! < 0 ? "bad" : l.unpaid <= 0.5 ? "good" : "warn"}>
-                  {l.due === null ? "Lunas" : l.days! < 0 ? `Terlambat ${-l.days!} hari` : l.unpaid <= 0.5 ? "Aman bulan ini" : l.days === 0 ? "Jatuh tempo hari ini" : `${l.days} hari lagi`}
-                </Badge>
-                {l.due && <span className="text-sm text-muted">{l.unpaid > 0.5 ? "Jatuh tempo" : "Berikutnya"} {formatDate(l.due)}, {formatRupiah(l.unpaid > 0.5 ? l.unpaid : l.payment)}</span>}
-              </div>
-              {l.remaining > 0 && l.interest >= l.monthly_payment && <p className="text-danger">Cicilan tidak menutup bunga, sehingga pokok tidak berkurang.</p>}
-              <div className="flex flex-wrap gap-2">
-              {l.remaining > 0 && (
-                <Modal title={`Bayar ${l.name}`} className="btn" trigger="Catat pembayaran">
-                  <ActionForm action={addPayment} hidden={{ liability_id: l.id }}>
-                    <Field key={`p${l.remaining}`} name="principal" label="Pokok (Rp)" money defaultValue={moneyToInput(principal)} hint="Perkiraan. Sesuaikan dengan rincian bank." />
-                    <Field key={`i${l.remaining}`} name="interest" label="Bunga dan denda (Rp)" money defaultValue={moneyToInput(interest)} />
-                    <Select name="account_id" label="Dibayar dari" options={rupiahAccounts} empty="Tidak mengubah saldo rekening" />
-                    <Field name="paid_on" label="Tanggal bayar" type="date" max={o.today} defaultValue={o.today} required />
-                  </ActionForm>
-                </Modal>
-              )}
-              <Modal title={`Riwayat ${l.name}`} trigger={`Riwayat (${l.payments.length})`}>
-                {!l.payments.length && <p className="text-muted">Belum ada pembayaran.</p>}
-                <ul className="divide-y divide-line">
-                  {l.payments.map((p) => (
-                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                      <span>{formatDate(p.paid_on)} · pokok {formatRupiah(p.principal)} · bunga {formatRupiah(p.interest)}</span>
-                      <DeleteButton compact table="liability_payments" id={p.id} name={`pembayaran ${formatDate(p.paid_on)}`} />
-                    </li>
-                  ))}
-                </ul>
-              </Modal>
-              <Modal title={`Ubah ${l.name}`} trigger={<><Pencil aria-hidden size={16} />Ubah</>}>
-                <LoanForm loan={l} />
-                <DeleteButton table="liabilities" id={l.id} name={`${l.name} beserta riwayatnya`} label="Hapus utang" />
-              </Modal>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="text-[1.75rem] leading-none font-semibold tracking-[-0.02em]"><Money value={l.remaining} /></p>
+                    <p className="text-[13px] text-muted">sisa pokok</p>
+                  </div>
+                  <Meter value={paid} label={`Pokok ${l.name} terbayar`} tone={l.remaining <= 0 ? "good" : "accent"} />
+                  <p className="text-[13px] text-muted">{formatPercent(paid, 0)} dari <Money value={l.opening_principal} /> sudah terbayar</p>
+                </div>
+                {l.due && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl bg-sunk px-4 py-3 text-sm">
+                    <span className="text-muted">{l.unpaid > 0.5 ? "Jatuh tempo" : "Berikutnya"} {formatDate(l.due)}</span>
+                    <span className="font-medium"><Money value={l.unpaid > 0.5 ? l.unpaid : l.payment} /></span>
+                  </div>
+                )}
+                {l.remaining > 0 && l.interest >= l.monthly_payment && <p className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-negative">Cicilan tidak menutup bunga, jadi pokoknya tidak berkurang.</p>}
+                <div className="mt-auto flex flex-wrap gap-2">
+                  {l.remaining > 0 && (
+                    <Modal title={`Bayar ${l.name}`} className="btn" trigger="Catat pembayaran">
+                      <ActionForm action={addPayment} hidden={{ liability_id: l.id }}>
+                        <Field key={`p${l.remaining}`} name="principal" label="Pokok (Rp)" money defaultValue={moneyToInput(principal)} hint="Perkiraan. Sesuaikan dengan rincian dari bank." />
+                        <Field key={`i${l.remaining}`} name="interest" label="Bunga dan denda (Rp)" money defaultValue={moneyToInput(interest)} />
+                        <Select name="account_id" label="Dibayar dari" options={rupiahAccounts} empty="Tidak mengubah saldo rekening" />
+                        <Field name="paid_on" label="Tanggal bayar" type="date" max={o.today} defaultValue={o.today} required />
+                      </ActionForm>
+                    </Modal>
+                  )}
+                  <Modal title={`Riwayat ${l.name}`} trigger={<><History aria-hidden size={16} />Riwayat ({l.payments.length})</>}>
+                    {!l.payments.length && <p className="text-sm text-muted">Belum ada pembayaran.</p>}
+                    <ul className="rows">
+                      {l.payments.map((p) => (
+                        <li key={p.id} className="flex items-center justify-between gap-2 py-2.5 text-sm">
+                          <span>{formatDate(p.paid_on)}<span className="block text-[13px] text-muted">Pokok <Money value={p.principal} />, bunga <Money value={p.interest} /></span></span>
+                          <DeleteButton compact table="liability_payments" id={p.id} name={`pembayaran ${formatDate(p.paid_on)}`} />
+                        </li>
+                      ))}
+                    </ul>
+                  </Modal>
+                  <Modal title={`Ubah ${l.name}`} className="btn-quiet" trigger={<><Pencil aria-hidden size={16} />Ubah</>}>
+                    <LoanForm loan={l} />
+                    <DeleteButton table="liabilities" id={l.id} name={`${l.name} beserta riwayatnya`} label="Hapus utang" />
+                  </Modal>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       {cards.length > 0 && (
-        <section className="card space-y-2">
-          <h2 className="text-lg font-semibold">Kartu dan rekening bersaldo negatif</h2>
-          {cards.map((a) => <p key={a.id} className="flex justify-between gap-3"><span>{a.name}</span><span className="tabular-nums">{formatMoney(-a.balance, a.currency)}</span></p>)}
-          <p className="text-sm text-muted">Membayar tagihan kartu dicatat sebagai transfer ke kartu tersebut.</p>
+        <section className="rise-3 space-y-3">
+          <SectionTitle description="Membayar tagihan kartu dicatat sebagai transfer ke kartu tersebut.">Kartu kredit dan saldo minus</SectionTitle>
+          <ul className="card rows py-1 md:py-1">
+            {cards.map((a) => (
+              <li key={a.id} className="flex items-center justify-between gap-3 py-3">
+                <span>{a.name}</span><span className="font-medium"><Money value={-a.balance} currency={a.currency} /></span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </>
@@ -104,8 +136,8 @@ async function Loans() {
 export default function Page() {
   return (
     <>
-      <PageHeader title="Utang & Cicilan" />
-      <Suspense fallback={<Loading />}><Loans /></Suspense>
+      <PageHeader title="Utang & Cicilan" description="Sisa pokok, jatuh tempo, dan pembayaran setiap pinjaman." />
+      <Suspense fallback={<Loading variant="list" />}><Loans /></Suspense>
     </>
   );
 }

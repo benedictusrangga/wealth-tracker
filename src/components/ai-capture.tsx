@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Sparkles, Trash2 } from "lucide-react";
+import { Camera, FileUp, Sparkles, Trash2 } from "lucide-react";
 import { extractTransactions, type Draft } from "@/app/(app)/ai/actions";
 import { importRows } from "@/app/(app)/impor/actions";
 import type { Category } from "@/lib/data";
@@ -8,7 +8,7 @@ import type { FormState } from "@/lib/form";
 import { formatDate, moneyToInput, parseMoney } from "@/lib/format";
 
 type Source = "struk" | "mutasi" | "teks";
-const MODES: Record<Source, string> = { teks: "Ketik", struk: "Foto struk", mutasi: "Mutasi (foto/PDF)" };
+const MODES: Record<Source, string> = { teks: "Ketik bebas", struk: "Foto struk", mutasi: "Mutasi (foto/PDF)" };
 
 /** Foto diperkecil di browser agar cepat dikirim dan muat di batas unggah. */
 async function shrink(file: File): Promise<File> {
@@ -73,39 +73,41 @@ export function AiCapture({ accounts, categories, sources = ["teks", "struk", "m
 
   return (
     <section className="card space-y-4">
-      <div className="flex items-center gap-2">
-        <Sparkles aria-hidden size={18} className="text-accent" />
-        <h2 className="text-lg font-semibold">Catat dengan AI</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em]">
+          <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-accent-soft text-accent"><Sparkles size={15} /></span>
+          Catat dengan AI
+        </h2>
+        {sources.length > 1 && (
+          <div className="segmented" role="group" aria-label="Sumber">
+            {sources.map((s) => (
+              <button key={s} type="button" aria-pressed={source === s} onClick={() => { setSource(s); setRows(null); setState({}); }}>{MODES[s]}</button>
+            ))}
+          </div>
+        )}
       </div>
-      {sources.length > 1 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Sumber">
-          {sources.map((s) => (
-            <button
-              key={s} type="button" aria-pressed={source === s} onClick={() => { setSource(s); setRows(null); setState({}); }}
-              className="min-h-11 cursor-pointer rounded-lg border border-control px-3 text-sm aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-accent"
-            >{MODES[s]}</button>
-          ))}
-        </div>
-      )}
       {source === "teks" ? (
         <label className="block">
-          <span className="label">Tulis transaksi, satu atau beberapa sekaligus</span>
+          <span className="label">Tulis seperti chat, satu atau beberapa sekaligus</span>
           <textarea
             className="input min-h-24" maxLength={4000} value={text} onChange={(e) => setText(e.target.value)}
             placeholder={"makan siang 35rb\nkemarin gajian 8,5 jt\nbensin 50k"}
           />
         </label>
       ) : (
-        <label className="block">
-          <span className="label">{source === "struk" ? "Foto struk" : "Screenshot atau PDF mutasi"} (maks. 4 MB)</span>
+        <label className="relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-control/60 bg-sunk/60 px-4 py-4 text-center transition-colors hover:border-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
+          {source === "struk" ? <Camera aria-hidden size={20} className="text-accent" /> : <FileUp aria-hidden size={20} className="text-accent" />}
+          <span className="text-sm font-medium break-all">{file ? file.name : source === "struk" ? "Foto atau pilih gambar struk" : "Pilih screenshot atau PDF mutasi"}</span>
+          <span className="text-[12px] text-muted">{file ? "Pilih lagi untuk mengganti." : "Maksimal 4 MB."}</span>
           <input
-            key={fileKey} className="input" type="file" accept={source === "struk" ? "image/*" : "image/*,application/pdf"}
+            key={fileKey} className="absolute inset-0 cursor-pointer opacity-0" type="file" accept={source === "struk" ? "image/*" : "image/*,application/pdf"}
+            aria-label={source === "struk" ? "Foto struk" : "Screenshot atau PDF mutasi"}
             capture={source === "struk" ? "environment" : undefined}
             onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRows(null); setState({}); }}
           />
         </label>
       )}
-      <button className="btn" disabled={pending || !ready} onClick={read}>{pending && !rows ? "Membaca…" : "Baca dengan AI"}</button>
+      <button className="btn w-full sm:w-auto" disabled={pending || !ready} onClick={read}>{pending && !rows ? "Membaca…" : "Baca dengan AI"}</button>
 
       {rows && (
         <div className="space-y-3">
@@ -155,8 +157,8 @@ export function AiCapture({ accounts, categories, sources = ["teks", "struk", "m
           </div>
         </div>
       )}
-      <p aria-live="polite" className={state.error ? "text-danger" : "text-success"}>{state.error ?? state.message}</p>
-      <p className="text-sm text-muted">Teks atau file dikirim ke Google Gemini untuk dibaca. Simpanan AI bisa dibatalkan di Impor Data › Riwayat impor.</p>
+      <p aria-live="polite" className={`text-sm empty:hidden ${state.error ? "text-negative" : "text-positive"}`}>{state.error ?? state.message}</p>
+      <p className="text-[13px] text-muted">Dibaca oleh Google Gemini. Hasilnya bisa dibatalkan di Impor Data, bagian Riwayat impor.</p>
     </section>
   );
 }

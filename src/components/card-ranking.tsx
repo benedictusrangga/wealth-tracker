@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { rankCards, SPEND_LABELS, type Spend } from "@/lib/cards";
-import { formatDate, formatRupiah, parseMoney } from "@/lib/format";
+import { Money } from "@/components/ui";
+import { formatDate, parseMoney } from "@/lib/format";
 
 const group = (n: number) => new Intl.NumberFormat("id-ID").format(Math.round(n));
 
@@ -26,17 +27,20 @@ export function CardRanking({ initial }: { initial: Spend }) {
           <input className="input" inputMode="numeric" value={mile} onChange={(e) => setMile(e.target.value)} />
         </label>
       </div>
-      <p aria-live="polite" className="text-sm text-danger">{invalid && "Isi angka 0 atau lebih, misalnya 1.500.000."}</p>
+      <p aria-live="polite" className="text-sm text-negative empty:hidden">{invalid && "Isi angka 0 atau lebih, misalnya 1.500.000."}</p>
       {!invalid && (
         <ol className="space-y-3">
           {rankCards(spend, read(mile)).map(({ card, value }, i) => (
-            <li key={card.name} className={`rounded-lg border p-4 ${i === 0 && value > 0 ? "border-accent bg-soft" : "border-line"}`}>
-              <div className="flex flex-wrap justify-between gap-2">
-                <h3 className="font-medium">{i + 1}. {card.name} <span className="text-sm font-normal text-muted">{card.type}</span></h3>
-                <p className="font-semibold tabular-nums">± {formatRupiah(value)}/bulan</p>
+            <li key={card.name} className={`rounded-2xl border p-4 ${i === 0 && value > 0 ? "border-accent/40 bg-accent-soft" : "border-line"}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className={`grid size-8 place-items-center rounded-full text-sm font-medium ${i === 0 && value > 0 ? "bg-accent text-on-accent" : "bg-sunk text-muted"}`}>{i + 1}</span>
+                  <h3 className="font-medium">{card.name} <span className="block text-[13px] font-normal text-muted">{card.type}</span></h3>
+                </div>
+                <p className="font-semibold">± <Money value={value} /><span className="text-[13px] font-normal text-muted"> per bulan</span></p>
               </div>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">{card.notes.map((n) => <li key={n}>{n}</li>)}</ul>
-              <p className="mt-2 text-sm"><a className="link" href={card.source} target="_blank" rel="noreferrer">Sumber resmi</a>, diperiksa {formatDate(card.checked)}</p>
+              <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">{card.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+              <p className="mt-3 text-[13px]"><a className="link" href={card.source} target="_blank" rel="noreferrer">Sumber resmi</a>, diperiksa {formatDate(card.checked)}</p>
             </li>
           ))}
         </ol>

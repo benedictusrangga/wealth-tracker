@@ -50,6 +50,10 @@ describe("skor dan aksi", () => {
     expect(healthScore({ ...healthy, expense: 20, liquid: 0, monthlyDebt: 9, liabilities: 500, topClassShare: 1 }).score).toBe(0);
     expect(healthScore({ income: 0, expense: 0, liquid: 0, monthlyDebt: 0, assets: 0, liabilities: 0, topClassShare: null }).score).toBeNull();
   });
+  it("cicilan terlambat tidak pernah Baik", () => {
+    expect(healthScore({ ...healthy, overdue: 0 }).score).toBe(100);
+    expect(healthScore({ ...healthy, overdue: 1 }).score).toBeLessThan(75);
+  });
   const extra = { month: "2026-01", topClassLabel: "Crypto", dueSoon: [], overspend: [], goalsBehind: [], priceIssues: 0, hasGoals: true, hasHoldings: true, free: 0, rupiah: String };
   it("selalu 3 sampai 5 aksi", () => {
     expect(monthlyActions({ ...healthy, ...extra })).toHaveLength(3);
