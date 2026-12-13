@@ -28,7 +28,7 @@ const GROUPS = [
 const MAIN = at("/", "/aset", "/arus-kas");
 const REST = ITEMS.filter((i) => !MAIN.includes(i));
 const ITEM =
-  "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] text-muted transition-colors duration-150 hover:bg-sunk hover:text-ink aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-ink aria-[current=page]:shadow-[0_0_0_1px_var(--line)]";
+  "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] text-muted transition-colors duration-150 hover:bg-sunk hover:text-ink aria-[current=page]:bg-sunk aria-[current=page]:font-medium aria-[current=page]:text-ink";
 
 export function Nav() {
   const path = usePathname();

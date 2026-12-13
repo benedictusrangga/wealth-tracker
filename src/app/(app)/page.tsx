@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { after } from "next/server";
 import { Suspense } from "react";
-import { ArrowRight, CalendarClock, ChevronRight, CircleAlert, Clock, Lightbulb, Wallet } from "lucide-react";
+import {
+  ArrowRight, CalendarClock, Check, ChevronRight, CircleAlert, Clock, FileUp, Gauge, Goal, Lightbulb, LineChart, ShieldCheck, X,
+} from "lucide-react";
+import { hideSetup } from "./actions";
 import { AllocationBar } from "@/components/charts";
 import { NetWorthHero } from "@/components/net-worth";
-import { Badge, Empty, Loading, Meter, Money, Stat, StatCards } from "@/components/ui";
+import { FirstAccount } from "@/components/onboarding";
+import { Badge, Loading, Meter, Money, Stat, StatCards } from "@/components/ui";
 import { scoreLevel } from "@/lib/finance";
-import { getOverview, getSnapshots } from "@/lib/data";
+import { getOverview, getSnapshots, type Overview } from "@/lib/data";
 import { formatDate, formatDateTime, formatMonth, formatPercent } from "@/lib/format";
 import { getUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -17,15 +22,101 @@ const firstName = (name: string, email: string) => {
   return raw ? raw[0].toUpperCase() + raw.slice(1) : "";
 };
 
-function Greeting({ name }: { name: string }) {
+function Greeting({ name, welcome }: { name: string; welcome?: boolean }) {
   const now = new Date();
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(now));
   const today = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" }).format(now);
   return (
     <header className="rise">
       <p className="eyebrow">{today}</p>
-      <h1 className="mt-1 font-display text-[2rem] leading-[1.1] md:text-[2.375rem]">{greeting(hour)}{name && `, ${name}`}</h1>
+      <h1 className="mt-1 font-display text-[2rem] leading-[1.1] md:text-[2.375rem]">{welcome ? "Selamat datang" : greeting(hour)}{name && `, ${name}`}</h1>
     </header>
+  );
+}
+
+const PREVIEW = [
+  { icon: LineChart, title: "Kekayaan bersih tiap hari", text: "Rekening, investasi, dan utang dihitung jadi satu angka." },
+  { icon: Gauge, title: "Uang bebas bulan ini", text: "Sisa setelah pengeluaran, cicilan, dan setoran tujuan." },
+  { icon: Goal, title: "Skor dan saran yang jujur", text: "Dihitung dari angka Anda sendiri, bukan tebakan." },
+];
+
+/** Pengguna baru: satu rekening dulu, lalu Ringkasan langsung terisi. */
+function Welcome({ name, today }: { name: string; today: string }) {
+  return (
+    <>
+      <Greeting name={name} welcome />
+      <section aria-labelledby="mulai" className="rise-2 grid overflow-hidden rounded-2xl border border-line bg-surface lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div className="space-y-5 p-5 sm:p-8">
+          <div className="space-y-2">
+            <p className="eyebrow">Langkah pertama · sekitar 1 menit</p>
+            <h2 id="mulai" className="font-display text-[1.875rem] leading-tight">Mulai dari saldo satu rekening</h2>
+            <p className="max-w-md text-muted">Cukup saldo hari ini. Riwayat transaksi, investasi, dan cicilan bisa menyusul kapan saja.</p>
+          </div>
+          <FirstAccount today={today} />
+          <p className="flex flex-wrap items-center gap-x-1.5 border-t border-line pt-4 text-sm text-muted">
+            <FileUp aria-hidden size={16} />Punya file mutasi bank?
+            <Link className="link" href="/impor">Impor dari CSV</Link>
+          </p>
+        </div>
+        <aside className="space-y-6 border-t border-line bg-sunk p-5 sm:p-8 lg:border-t-0 lg:border-l">
+          <p className="eyebrow">Setelah itu Anda bisa melihat</p>
+          <ul className="space-y-5">
+            {PREVIEW.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-3.5">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-accent shadow-[0_0_0_1px_var(--line)]"><Icon size={17} /></span>
+                <span><span className="block font-medium">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+              </li>
+            ))}
+          </ul>
+          <p className="flex items-start gap-2 text-[13px] text-muted"><ShieldCheck aria-hidden size={16} className="mt-0.5 shrink-0 text-accent" />Data Anda hanya bisa dibaca oleh akun ini. Tekan H kapan saja untuk menyamarkan saldo.</p>
+        </aside>
+      </section>
+    </>
+  );
+}
+
+/** Daftar langkah awal sampai gambaran keuangan lengkap. Bisa ditutup. */
+function Setup({ o }: { o: Overview }) {
+  const steps = [
+    { done: o.accounts.length > 0, title: "Tambah rekening", href: "/aset" },
+    { done: o.now.hasData || o.base > 0, title: "Catat transaksi", href: "/catat" },
+    { done: o.holdings.length > 0, title: "Masukkan investasi", href: "/aset" },
+    { done: o.loans.length > 0, title: "Catat utang, jika ada", href: "/utang" },
+    { done: o.goals.length > 0, title: "Buat satu tujuan", href: "/tujuan" },
+  ];
+  const done = steps.filter((s) => s.done).length;
+  if (done === steps.length) return null;
+  return (
+    <section aria-labelledby="langkah" className="card rise space-y-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 id="langkah" className="text-lg font-semibold tracking-[-0.01em]">Lengkapi gambaran keuangan Anda</h2>
+          <p className="text-sm text-muted">{done} dari {steps.length} langkah selesai. Makin lengkap, makin tepat angka dan sarannya.</p>
+        </div>
+        <form action={hideSetup}>
+          <button className="btn-quiet -mt-1 -mr-2 size-10 justify-center p-0" aria-label="Sembunyikan langkah awal"><X aria-hidden size={18} /></button>
+        </form>
+      </div>
+      <Meter value={(done / steps.length) * 100} label="Langkah awal selesai" />
+      <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        {steps.map((s, i) => (
+          <li key={s.title}>
+            {s.done ? (
+              <p className="flex h-full items-center gap-2.5 rounded-xl px-3 py-3 text-sm text-muted">
+                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-accent text-on-accent"><Check size={14} strokeWidth={2.6} /></span>
+                <span>{s.title}</span><span className="sr-only">, selesai</span>
+              </p>
+            ) : (
+              <Link href={s.href} className="group flex h-full items-center gap-2.5 rounded-xl border border-line px-3 py-3 text-sm transition-colors hover:border-control hover:bg-sunk">
+                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border border-control text-[12px] text-muted num">{i + 1}</span>
+                <span className="min-w-0 flex-1 font-medium">{s.title}</span>
+                <ChevronRight aria-hidden size={16} className="shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -33,19 +124,9 @@ const ACTION_ICON = { bad: CircleAlert, warn: Clock, neutral: Lightbulb };
 const ACTION_TONE = { bad: "bg-negative-soft text-negative", warn: "bg-warning-soft text-warning", neutral: "bg-sunk text-muted" };
 
 async function Summary() {
-  const [o, snapshots, user] = await Promise.all([getOverview(), getSnapshots(), getUser()]);
+  const [o, snapshots, user, jar] = await Promise.all([getOverview(), getSnapshots(), getUser(), cookies()]);
   const name = firstName(user?.name ?? "", user?.email ?? "");
-  if (o.empty) {
-    return (
-      <>
-        <Greeting name={name} />
-        <Empty
-          icon={<Wallet size={22} />} title="Mulai dari rekening pertama"
-          action={<><Link className="btn" href="/aset">Tambah rekening</Link><Link className="btn-line" href="/impor">Impor mutasi bank</Link></>}
-        >Masukkan saldo rekening Anda. Setelah itu investasi, cicilan, dan transaksi bisa menyusul kapan saja.</Empty>
-      </>
-    );
-  }
+  if (o.empty) return <Welcome name={name} today={o.today} />;
   const supabase = await createClient();
   after(async () => {
     // Nilai yang belum lengkap tidak masuk tren.
@@ -71,6 +152,7 @@ async function Summary() {
   return (
     <>
       <Greeting name={name} />
+      {jar.get("wt-setup")?.value !== "tutup" && <Setup o={o} />}
       <div className="rise-2">
         <NetWorthHero series={trend} netWorth={o.netWorth} assets={o.assets} liabilities={o.liabilities} issues={o.issues} />
       </div>

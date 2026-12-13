@@ -3,17 +3,19 @@ import { useState } from "react";
 import { addHolding, addTrade } from "@/app/(app)/actions";
 import { CURRENCIES } from "@/lib/format";
 import { ASSET_CLASSES } from "@/lib/labels";
-import { ActionForm, Field, Select } from "./form";
+import { ActionForm, ChipGroup, Field, Select } from "./form";
 
 type Option = { id: string; name: string; currency: string };
-const HELP: Record<string, { symbol: string; unit: string }> = {
-  stock_id: { symbol: "Kode saham, misalnya BBCA.", unit: "Dalam lembar, 1 lot = 100 lembar." },
-  stock_global: { symbol: "Kode bursa, misalnya AAPL.", unit: "Jumlah saham." },
-  crypto: { symbol: "Misalnya BTC.", unit: "Contoh: 0,05" },
-  gold: { symbol: "", unit: "Dalam gram." },
-  forex: { symbol: "Mata uang asing, misalnya USD.", unit: "Jumlah mata uang asing." },
+const HELP: Record<string, { name: string; symbol: string; unit: string }> = {
+  stock_id: { name: "Bank Central Asia", symbol: "Kode saham, misalnya BBCA.", unit: "Dalam lembar, 1 lot = 100 lembar." },
+  stock_global: { name: "Apple", symbol: "Kode bursa, misalnya AAPL.", unit: "Jumlah saham." },
+  crypto: { name: "Bitcoin", symbol: "Misalnya BTC.", unit: "Contoh: 0,05" },
+  gold: { name: "Emas batangan", symbol: "", unit: "Dalam gram." },
+  forex: { name: "Tabungan dolar", symbol: "Mata uang asing, misalnya USD.", unit: "Jumlah mata uang asing." },
 };
 const CURRENCY_OPTIONS = Object.fromEntries(CURRENCIES.map((c) => [c, c]));
+const CLASS_OPTIONS = Object.entries(ASSET_CLASSES).map(([id, name]) => ({ id, name }));
+const PRICE_OPTIONS = [{ id: "auto", name: "Otomatis" }, { id: "manual", name: "Saya isi sendiri" }];
 
 function TradeFields({ accounts, currency, unit, today }: { accounts: Option[]; currency: string; unit: string; today: string }) {
   return (
@@ -37,14 +39,16 @@ export function HoldingForm({ accounts, today }: { accounts: Option[]; today: st
   const currency = fixed ? "IDR" : chosen;
   return (
     <ActionForm action={addHolding} reset hidden={{ currency, ...(kind === "gold" && { symbol: "XAU" }) }} submit="Tambah aset">
-      <Select name="asset_class" label="Kelas aset" options={ASSET_CLASSES} value={kind} onChange={(e) => setKind(e.target.value)} />
-      <Field name="name" label="Nama" placeholder={kind === "gold" ? "Emas batangan" : "Bank Central Asia"} maxLength={80} required />
+      <ChipGroup name="asset_class" label="Kelas aset" options={CLASS_OPTIONS} value={kind} onChange={setKind} />
+      <Field name="name" label="Nama" placeholder={HELP[kind].name} maxLength={80} required />
       {kind !== "gold" && <Field name="symbol" label="Simbol" hint={HELP[kind].symbol} maxLength={15} autoCapitalize="characters" required />}
       {!fixed && <Select name="currency_choice" label="Mata uang harga" options={CURRENCY_OPTIONS} value={chosen} onChange={(e) => setChosen(e.target.value)} />}
-      <Select
-        name="price_mode" label="Harga" options={{ auto: "Otomatis", manual: "Manual" }}
-        hint={kind === "gold" ? "Otomatis memakai harga emas dunia, bukan harga Antam." : undefined}
-      />
+      <div className="sm:col-span-full">
+        <ChipGroup name="price_mode" label="Harga terkini" options={PRICE_OPTIONS} defaultValue="auto" />
+        <p className="mt-1.5 text-[13px] text-muted">
+          {kind === "gold" ? "Otomatis memakai harga emas dunia, bukan harga Antam." : "Otomatis diambil dari sumber harga publik. Pilih isi sendiri bila harganya tidak muncul."}
+        </p>
+      </div>
       <TradeFields accounts={accounts} currency={currency} unit={HELP[kind].unit} today={today} />
     </ActionForm>
   );

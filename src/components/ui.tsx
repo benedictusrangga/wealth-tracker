@@ -6,7 +6,8 @@ export function Logo({ size = 28, mono, className = "" }: { size?: number; mono?
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
       {!mono && <rect width="32" height="32" rx="9" fill="var(--accent)" />}
-      <path d="M8 20.5l5.2-5.2 3.6 3.2L24 11" fill="none" stroke={mono ? "currentColor" : "var(--on-accent)"} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Huruf W yang lengan kanannya naik lebih tinggi: kekayaan yang tumbuh. */}
+      <path d="M7 11.5l3.7 9.5 5.3-8 5.3 8L25 8" fill="none" stroke={mono ? "currentColor" : "var(--on-accent)"} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

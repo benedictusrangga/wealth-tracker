@@ -1,5 +1,6 @@
 "use server";
 import { refresh } from "next/cache";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { getUser, requireUser } from "@/lib/auth";
 import { getOverview } from "@/lib/data";
@@ -268,4 +269,11 @@ export async function capitalSources(): Promise<{ name: string; value: number }[
     x.idr !== null && x.idr >= 1 ? [{ name: x.name, value: Math.floor(x.idr) }] : []);
   // Total hanya ditawarkan jika semua nilai lengkap.
   return o.issues === 0 && list.length > 1 ? [{ name: "Semua aset", value: Math.floor(o.assets) }, ...list] : list;
+}
+
+/** Menyembunyikan daftar langkah awal di Ringkasan. */
+export async function hideSetup() {
+  await requireUser();
+  (await cookies()).set("wt-setup", "tutup", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  refresh();
 }

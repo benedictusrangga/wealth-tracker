@@ -1,6 +1,6 @@
 # Panduan desain Wealth Tracker
 
-Arah A, "private bank yang tenang": kertas hangat, satu hijau tua sebagai aksen, angka yang besar dan rapi, tanpa hiasan. Aplikasi ini harus terasa seperti buku besar pribadi, bukan dasbor trading.
+Arah A, "private bank yang tenang": latar putih netral (angka banyak, mata tidak cepat lelah), satu hijau tua sebagai aksen, angka yang besar dan rapi, tanpa hiasan. Aplikasi ini harus terasa seperti buku besar pribadi, bukan dasbor trading.
 
 ## Token
 
@@ -8,11 +8,11 @@ Semua warna hanya lewat token di `src/app/globals.css` (terang dan gelap mengiku
 
 | Token | Terang | Gelap | Dipakai untuk |
 | --- | --- | --- | --- |
-| `page` | #f6f4ef | #0e0f0d | latar halaman |
+| `page` | #ffffff | #0e0f0d | latar halaman; di mode terang kartu dipisah oleh garis, bukan warna |
 | `surface` | #ffffff | #161714 | kartu, dialog |
-| `sunk` | #efece5 | #1c1d1a | baris grup, isian sekunder |
-| `ink` / `muted` | #141413 / #5b5a55 | #f2f0ea / #a8a69f | teks utama / pendukung |
-| `line` / `control` | #e4e0d6 / #8c887e | #2a2b27 / #6e6b64 | garis / batas kontrol |
+| `sunk` | #f5f5f4 | #1c1d1a | baris grup, isian sekunder |
+| `ink` / `muted` | #141414 / #5c5c59 | #f2f0ea / #a8a69f | teks utama / pendukung |
+| `line` / `control` | #e7e7e4 / #8a8a86 | #2a2b27 / #6e6b64 | garis / batas kontrol |
 | `accent` | #1f4d3a | #7fc4a0 | satu-satunya warna aksi |
 | `positive` / `negative` / `warning` | #2f6b3f / #a63d2f / #8a5e0e | #7fc48a / #f09a8a / #e7b65a | status, selalu disertai ikon atau teks |
 | `series-1..6` | hijau, biru, terakota, emas, ungu, abu | versi terang | kelas aset dan grafik |
@@ -63,3 +63,13 @@ Masuk halaman memakai `rise`, `rise-2`, `rise-3` (320 ms, `--ease-out`). Dialog 
 ## Aksesibilitas
 
 Kontras teks 4,5:1, garis kontrol 3:1, target sentuh 40 sampai 44px, fokus terlihat, tidak meluap di lebar 320px dan teks 200%.
+
+## Logo
+
+Huruf W dalam kotak hijau tua, lengan kanannya naik lebih tinggi dari kiri: kekayaan yang tumbuh. Ada di `Logo` (ui.tsx), `app/icon.svg`, `app/apple-icon.png`, dan `public/icon-512.png`. Ikon PNG dibuat dari SVG yang sama; ubah ketiganya bersamaan.
+
+## Pengguna baru
+
+- Akun kosong melihat layar sambutan di Ringkasan: satu form rekening (jenis, nama, saldo hari ini), tautan impor CSV, dan apa yang akan mereka lihat sesudahnya. Tidak ada tur atau pop-up.
+- Setelah rekening pertama, Ringkasan menampilkan "Lengkapi gambaran keuangan Anda": 5 langkah (rekening, transaksi, investasi, utang jika ada, tujuan). Kartu hilang sendiri saat semua selesai, dan bisa ditutup (cookie `wt-setup`).
+- Jangan pakai autoFocus pada form sambutan: di ponsel keyboard langsung menutupi layar.
