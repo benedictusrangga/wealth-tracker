@@ -38,22 +38,22 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
   // Saat ada aset tanpa harga, angka hari ini belum lengkap dan tidak dibandingkan dengan tren.
   const end = point ?? (issues === 0 ? { value: netWorth } : null);
   const change = start && end && data.length > 1 ? end.value - start.value : null;
-  const percent = change !== null && start.value !== 0 ? (change / Math.abs(start.value)) * 100 : null;
+  const percent = change !== null && start.value > 0 ? (change / Math.abs(start.value)) * 100 : null;
   const rangeTitle = RANGES.find((x) => x.key === range)!.title;
 
   return (
-    <section aria-labelledby="kb" className="space-y-6">
+    <section aria-labelledby="kb" className="worth card space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div className="min-w-0">
           <h2 id="kb" className="eyebrow">Kekayaan bersih{point && <span className="normal-case tracking-normal"> · {formatDate(point.day)}</span>}</h2>
-          <p className="mt-2 font-display text-[2.75rem] leading-none tracking-[-0.02em] md:text-[4rem]" aria-live="polite">
+          <p className="mt-2 text-[clamp(1.7rem,4vw,3rem)] font-semibold leading-tight tracking-[-0.05em]" aria-live="polite">
             <Money value={shown} display />
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
             {change !== null && (
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <Delta value={change} percent={percent} />
-                <span className="text-muted">{point ? `sejak ${formatDate(start.day)}` : `dalam ${rangeTitle}`}</span>
+                <span className="text-muted">sejak {formatDate(start.day)}</span>
               </span>
             )}
             {issues > 0 && (
@@ -63,26 +63,26 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
             )}
           </div>
         </div>
-        <dl className="flex gap-8">
+        <dl className="flex flex-wrap gap-x-8 gap-y-3">
           <div><dt className="text-[13px] text-muted">Total aset</dt><dd className="mt-0.5 text-lg font-semibold"><Money value={assets} /></dd></div>
           <div><dt className="text-[13px] text-muted">Total utang</dt><dd className="mt-0.5 text-lg font-semibold"><Money value={liabilities} /></dd></div>
         </dl>
       </div>
 
-      <div className="card px-2 pt-4 pb-2 md:px-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 px-3 pb-2">
-          <h3 className="text-sm font-medium text-muted">Perjalanan kekayaan bersih</h3>
+      <div className="border-t border-line pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
+          <h3 className="text-sm font-medium text-muted">Tren kekayaan bersih (Rp)</h3>
           {series.length > 1 && (
             <div className="segmented" role="group" aria-label="Rentang waktu">
               {RANGES.map((r) => (
-                <button key={r.key} type="button" aria-pressed={range === r.key} onClick={() => { setRange(r.key); setHover(null); }} title={r.title}>{r.label}</button>
+                <button key={r.key} type="button" aria-pressed={range === r.key} onClick={() => { setRange(r.key); setHover(null); }} aria-label={r.title} title={r.title}>{r.label}</button>
               ))}
             </div>
           )}
         </div>
-        {series.length > 1 ? (
+        {data.length > 1 ? (
           <>
-            <div className="h-56 md:h-64" aria-hidden>
+            <div className="h-48 md:h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={data} margin={{ top: 12, right: 12, left: 12, bottom: 0 }}
@@ -105,12 +105,12 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-            <details className="px-3 text-sm">
+            <details className="max-h-72 overflow-auto text-sm">
               <summary className="flex min-h-11 cursor-pointer list-none items-center text-muted hover:text-ink">Lihat sebagai tabel</summary>
               <table className="mb-3 w-full">
                 <caption className="sr-only">Kekayaan bersih per tanggal, {rangeTitle}</caption>
                 <tbody className="rows">
-                  {[...data].reverse().slice(0, 60).map((d) => (
+                  {[...data].reverse().map((d) => (
                     <tr key={d.day}>
                       <th scope="row" className="py-2 text-left font-normal text-muted">{formatDate(d.day)}</th>
                       <td className="py-2 text-right"><span className="money">{formatRupiah(d.value)}</span></td>
@@ -121,7 +121,7 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
             </details>
           </>
         ) : (
-          <p className="px-3 pt-6 pb-8 text-muted">Grafik muncul setelah ada catatan dari dua hari berbeda. Buka Ringkasan lagi besok.</p>
+          <p className="px-3 pt-6 pb-8 text-muted">{series.length > 1 ? "Belum ada dua catatan dalam rentang ini. Pilih rentang yang lebih panjang." : "Grafik muncul setelah ada catatan dari dua hari berbeda. Buka Ringkasan lagi besok."}</p>
         )}
       </div>
     </section>

@@ -87,9 +87,9 @@ async function Settings() {
 
 function Group({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <section className="card grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-10 md:p-8">
+    <section id={title.split(" ")[0]} className="card grid gap-5 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-10 lg:p-8">
       <div className="space-y-1">
-        <h2 className="font-medium">{title}</h2>
+        <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-[13px] text-muted">{description}</p>
       </div>
       <div className="min-w-0 space-y-5">{children}</div>
@@ -101,6 +101,9 @@ export default function Page() {
   return (
     <>
       <PageHeader title="Pengaturan" description="Profil, akun, kategori, dan cadangan data." />
+      <nav aria-label="Bagian pengaturan" className="flex flex-wrap gap-2">
+        {["Profil", "Akun", "Kategori", "Privasi", "Ekspor"].map(section => <a key={section} className="chip" href={`#${section}`}>{section}</a>)}
+      </nav>
       <Suspense fallback={<Loading variant="form" />}><Settings /></Suspense>
     </>
   );

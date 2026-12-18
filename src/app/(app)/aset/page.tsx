@@ -39,7 +39,7 @@ function priceStatus(h: H): { tone: "good" | "warn" | "bad" | "neutral"; label: 
   if (h.price === null) return { tone: "bad", label: "Belum ada harga" };
   if (h.idr === null) return { tone: "warn", label: "Kurs belum ada" };
   if (h.price_mode === "manual") return { tone: "neutral", label: "Harga manual" };
-  return h.live ? { tone: "good", label: "Harga terkini" } : { tone: "warn", label: "Harga tersimpan" };
+  return h.live ? { tone: "good", label: "Harga terkini" } : { tone: "warn", label: "Harga tersimpan · cek tanggal" };
 }
 const DOT = { good: "bg-positive", warn: "bg-warning", bad: "bg-negative", neutral: "bg-control" };
 
@@ -53,7 +53,7 @@ function Holding({ h, o }: { h: H; o: Overview }) {
         <summary className={`${ROW} min-h-16 cursor-pointer list-none px-5 py-3 transition-colors hover:bg-sunk md:px-6`}>
           <div className="min-w-0">
             <h4 className="truncate font-medium">{h.name}</h4>
-            <p className="flex items-center gap-1.5 text-[13px] text-muted">
+            <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
               <span className="font-medium tracking-wide">{h.symbol}</span>
               <span aria-hidden>·</span>
               <span aria-hidden className={`size-1.5 rounded-full ${DOT[status.tone]}`} />{status.label}
@@ -77,6 +77,7 @@ function Holding({ h, o }: { h: H; o: Overview }) {
         <div className="space-y-5 border-t border-line bg-sunk/60 px-5 pt-4 pb-5 md:px-6">
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <Stat label="Untung/rugi" value={h.profit === null ? "–" : <Money value={h.profit} currency={h.currency} signed />} tone={h.profit !== null && h.profit < 0 ? "text-negative" : ""} />
+            <Stat label="Modal tersisa" value={h.pos ? <Money value={h.pos.cost} currency={h.currency} precise /> : "–"} />
             <Stat label="Harga rata-rata" value={h.pos ? <Money value={h.pos.average} currency={h.currency} precise /> : "–"} />
             <Stat label="Harga terakhir" value={h.price === null ? "–" : <Money value={h.price} currency={h.currency} precise />} />
             <Stat label="Untung terealisasi" value={h.pos ? <Money value={h.pos.realized} currency={h.currency} signed /> : "–"} />
@@ -147,7 +148,7 @@ async function Assets() {
       <section className="rise-2 space-y-3">
         <SectionTitle action={<div className="flex gap-2">{addAsset}</div>}>Investasi</SectionTitle>
         {!o.holdings.length ? (
-          <Empty icon={<TrendingUp size={22} />} title="Belum ada investasi">Catat saham Indonesia, saham global, crypto, emas, atau valas. Harga diperbarui otomatis.</Empty>
+          <Empty icon={<TrendingUp size={22} />} title="Belum ada investasi">Catat saham Indonesia, saham global, crypto, emas, atau valas. Periksa sumber dan waktu harga di rincian investasi.</Empty>
         ) : (
           <div className="card overflow-hidden p-0 md:p-0">
             <div aria-hidden className={`${ROW} hidden border-b border-line px-6 py-3 text-xs font-medium tracking-[0.06em] text-muted uppercase md:grid`}>

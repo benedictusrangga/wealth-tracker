@@ -28,12 +28,12 @@ const GROUPS = [
 const MAIN = at("/", "/aset", "/arus-kas");
 const REST = ITEMS.filter((i) => !MAIN.includes(i));
 const ITEM =
-  "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] text-muted transition-colors duration-150 hover:bg-sunk hover:text-ink aria-[current=page]:bg-sunk aria-[current=page]:font-medium aria-[current=page]:text-ink";
+  "group flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[14px] text-muted transition-colors duration-150 hover:bg-sunk hover:text-ink aria-[current=page]:bg-sunk aria-[current=page]:font-medium aria-[current=page]:text-ink";
 
 export function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Menu utama" className="flex-1 space-y-6 overflow-y-auto px-1 pt-4">
+    <nav aria-label="Menu utama" className="flex-1 space-y-6 overflow-y-auto px-1 pt-8">
       {GROUPS.map((group) => (
         <div key={group.title}>
           <p className="eyebrow px-3 pb-2">{group.title}</p>

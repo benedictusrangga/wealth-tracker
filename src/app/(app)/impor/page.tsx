@@ -44,7 +44,7 @@ async function Import() {
 export default function Page() {
   return (
     <>
-      <PageHeader title="Impor Data" description="Pindahkan mutasi bank atau catatan lama dalam sekali jalan. File dibaca di browser Anda, lalu hanya baris transaksinya yang disimpan." />
+      <PageHeader title="Impor Data" description="Pilih rekening, lalu periksa transaksi dan kemungkinan duplikat sebelum menyimpan. Berkas yang dibaca dengan AI dikirim ke Google Gemini." />
       <Suspense fallback={<Loading variant="form" />}><Import /></Suspense>
     </>
   );

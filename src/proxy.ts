@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/masuk", "/daftar", "/lupa-sandi", "/auth/callback", "/kalkulator"];
+import { redirectTarget } from "@/lib/routing";
 
 /** Memperbarui sesi dan pengalihan awal. Izin tetap diperiksa di lapisan data dan RLS. */
 export async function proxy(request: NextRequest) {
@@ -21,14 +21,7 @@ export async function proxy(request: NextRequest) {
   // Jangan sisipkan kode di antara pembuatan client dan getClaims.
   const { data } = await supabase.auth.getClaims();
 
-  const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.includes(path);
-  const target =
-    !data?.claims && !isPublic
-      ? "/masuk"
-      : data?.claims && (path === "/masuk" || path === "/daftar")
-        ? "/"
-        : null;
+  const target = redirectTarget(request.nextUrl.pathname, Boolean(data?.claims));
   if (!target) return response;
 
   const redirect = NextResponse.redirect(new URL(target, request.url));
@@ -38,5 +31,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|icon-512.png|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image|brand/|favicon.ico|icon.svg|apple-icon.png|icon-512.png|manifest.webmanifest).*)"],
 };

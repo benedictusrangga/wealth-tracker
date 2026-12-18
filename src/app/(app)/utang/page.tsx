@@ -45,7 +45,7 @@ async function Loans() {
   return (
     <>
       <StatCards className="rise">
-        <Stat label="Total utang" value={<Money value={o.liabilities} />} sub={<span className="text-muted">Termasuk kartu kredit</span>} />
+        <Stat label="Sisa utang" value={<Money value={o.liabilities} />} sub={<span className="text-muted">Termasuk kartu kredit</span>} />
         <Stat label="Cicilan per bulan" value={<Money value={monthly} />}
           sub={ratio !== null && <span className={ratio > 30 ? "text-warning" : "text-muted"}>{formatPercent(ratio, 0)} dari pemasukan bulan ini</span>} />
         <Stat label="Belum dibayar bulan ini" value={<Money value={o.free.unpaidDues} />} tone={o.free.unpaidDues > 0 ? "" : "text-positive"} />
@@ -89,6 +89,7 @@ async function Loans() {
                   {l.remaining > 0 && (
                     <Modal title={`Bayar ${l.name}`} className="btn" trigger="Catat pembayaran">
                       <ActionForm action={addPayment} hidden={{ liability_id: l.id }}>
+                        <p className="sm:col-span-full text-sm text-muted">Hanya pembayaran pokok yang mengurangi sisa utang. Masukkan bunga dan denda secara terpisah.</p>
                         <Field key={`p${l.remaining}`} name="principal" label="Pokok (Rp)" money defaultValue={moneyToInput(principal)} hint="Perkiraan. Sesuaikan dengan rincian dari bank." />
                         <Field key={`i${l.remaining}`} name="interest" label="Bunga dan denda (Rp)" money defaultValue={moneyToInput(interest)} />
                         <Select name="account_id" label="Dibayar dari" options={rupiahAccounts} empty="Tidak mengubah saldo rekening" />

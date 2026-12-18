@@ -46,7 +46,7 @@ export function CompoundCalculator() {
 
   return (
     <div className="space-y-6">
-      <section className="card grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Parameter investasi">
+      <section className="card grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Parameter investasi"><h2 className="col-span-full text-lg font-semibold">Asumsi perhitungan</h2>
         <label>
           <span className="label">Investasi awal (Rp)</span>
           <input className="input" inputMode="numeric" value={initial} onChange={(e) => setInitial(groupDigits(e.target.value))} />
@@ -64,7 +64,7 @@ export function CompoundCalculator() {
           <input className="input" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
         </label>
         <label>
-          <span className="label">Frekuensi compounding</span>
+          <span className="label">Frekuensi bunga majemuk</span>
           <select className="input" value={frequency} onChange={(e) => setFrequency(e.target.value as Frequency)}>
             {Object.keys(FREQUENCIES).map((name) => <option key={name}>{name}</option>)}
           </select>
@@ -102,7 +102,7 @@ export function CompoundCalculator() {
           <section className="card space-y-4" aria-label="Hasil">
             <div>
               <p className="eyebrow">Nilai akhir setelah {values.years} tahun</p>
-              <p className="mt-1 font-display text-[2.75rem] leading-none break-words md:text-[3.5rem]"><Money value={result.last.total} display /></p>
+              <p className="mt-2 text-3xl font-semibold tracking-tight lg:text-5xl"><Money value={result.last.total} display /></p>
             </div>
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line *:bg-sunk *:px-4 *:py-3 lg:grid-cols-3">
               {[
@@ -115,7 +115,7 @@ export function CompoundCalculator() {
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-[13px] text-muted">{label}</dt>
-                  <dd className="font-semibold num">{value}</dd>
+                  <dd className="font-semibold num money">{value}</dd>
                 </div>
               ))}
             </dl>

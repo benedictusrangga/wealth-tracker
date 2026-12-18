@@ -118,17 +118,17 @@ export function ImportForm({ accounts }: { accounts: { id: string; name: string 
             </div>
           </section>
           <section className="card space-y-3">
-            <Step n={3} title="Periksa lalu impor" note={`${result.ok.length} transaksi siap${result.errors.length ? `, ${result.errors.length} baris dilewati` : ""}. Menampilkan 10 pertama.`} />
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Pratinjau transaksi">
+            <Step n={3} title="Periksa lalu impor" note={`${result.ok.length} transaksi siap${result.errors.length ? `, ${result.errors.length} baris dilewati` : ""}. Duplikat akan dilewati saat disimpan.`} />
+            <div className="max-h-80 overflow-auto" tabIndex={0} role="region" aria-label="Pratinjau transaksi">
               <table className="w-full text-left text-sm whitespace-nowrap">
-                <thead className="text-[12px] tracking-[0.06em] text-muted uppercase"><tr>{["Baris", "Tanggal", "Jenis", "Jumlah", "Keterangan", "Kategori"].map((h) => <th key={h} scope="col" className={`px-2 py-2 font-medium ${h === "Jumlah" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+                <thead className="sticky top-0 bg-sunk text-[12px] tracking-[0.06em] text-muted uppercase"><tr>{["Baris", "Tanggal", "Jenis", "Jumlah", "Keterangan", "Kategori"].map((h) => <th key={h} scope="col" className={`px-2 py-2 font-medium ${h === "Jumlah" ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
                 <tbody>
-                  {result.ok.slice(0, 10).map((r) => (
+                  {result.ok.map((r) => (
                     <tr key={r.line} className="border-t border-line">
                       <td className="px-2 py-2">{r.line}</td><td className="px-2 py-2">{formatDate(r.occurred_on)}</td>
                       <td className="px-2 py-2">{r.kind === "income" ? "Masuk" : "Keluar"}</td>
                       <td className={`px-2 py-2 text-right ${r.kind === "income" ? "text-positive" : ""}`}><Money value={r.kind === "income" ? Number(r.amount) : -Number(r.amount)} signed /></td>
-                      <td className="max-w-60 truncate px-2 py-2">{r.note}</td><td className="px-2 py-2">{r.category}</td>
+                      <td className="max-w-60 px-2 py-2 whitespace-normal break-words">{r.note}</td><td className="px-2 py-2">{r.category}</td>
                     </tr>
                   ))}
                 </tbody>

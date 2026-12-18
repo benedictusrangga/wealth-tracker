@@ -45,6 +45,7 @@ export function TransactionForm({ accounts, categories, today, tx }: {
         />
       </div>
 
+      {kind === "transfer" && <p className="sm:col-span-full text-sm text-muted">Transfer antar rekening sendiri tidak dihitung sebagai pemasukan atau pengeluaran.</p>}
       <ChipGroup name="account_id" label={kind === "transfer" ? "Dari rekening" : "Rekening"} options={accounts} value={from} onChange={setFrom} />
       {kind === "transfer" ? (
         <>

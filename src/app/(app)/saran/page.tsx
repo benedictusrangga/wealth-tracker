@@ -29,7 +29,7 @@ async function Advice() {
             <p className="text-sm text-muted">Data belum cukup. Catat pemasukan dan pengeluaran dulu, lalu skor muncul di sini.</p>
           ) : (
             <>
-              <p className="font-display text-[4.5rem] leading-none">{score}<span className="ml-1 font-sans text-lg text-muted">/100</span></p>
+              <p className="font-semibold tracking-tight text-[3.5rem] leading-none">{score}<span className="ml-1 font-sans text-lg text-muted">/100</span></p>
               <Badge tone={level!.tone}>{level!.label}</Badge>
               <p className="text-[13px] text-muted">
                 {o.base === 0 ? "Belum ada data arus kas." : o.usesCurrentMonth ? "Memakai bulan berjalan, jadi masih bisa berubah." : `Arus kas memakai rata-rata ${o.base} bulan lengkap terakhir.`}
@@ -53,7 +53,7 @@ async function Advice() {
       </section>
 
       <section className="rise-2 space-y-3">
-        <SectionTitle description="Diurutkan dari yang paling mendesak.">Yang bisa dilakukan bulan ini</SectionTitle>
+        <SectionTitle description="Diurutkan dari yang paling mendesak.">Prioritas bulan ini</SectionTitle>
         {!o.actions.length ? <p className="card text-sm text-muted">Tidak ada yang mendesak. Pertahankan kebiasaan bulan ini.</p> : (
           <ol className="card rows p-0 md:p-0">
             {o.actions.map((a) => {
@@ -76,7 +76,7 @@ async function Advice() {
 
       <section className="card space-y-4">
         <div>
-          <h2 className="font-medium">Kartu kredit yang paling cocok</h2>
+          <h2 className="font-medium">Perbandingan kartu berdasarkan pengeluaran</h2>
           <p className="text-[13px] text-muted">Tebakan awal dari pengeluaran {formatMonth(basis.month)}, dan bisa Anda ubah. Membandingkan 3 kartu yang ketentuannya terbaca di situs resmi bank, belum seluruh pasar.</p>
         </div>
         <CardRanking initial={guessSpend(basis.categories.filter((c) => c.kind === "expense"))} />

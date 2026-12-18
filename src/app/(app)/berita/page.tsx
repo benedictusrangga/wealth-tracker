@@ -33,7 +33,7 @@ async function Feed() {
       <div className="grid gap-4 lg:grid-cols-2">
         {feeds.map(({ label, news }) => (
           <section key={label} className="card space-y-2">
-            <h2 className="font-medium">{label}</h2>
+            <h2 className="border-b border-line pb-3 text-lg font-semibold">{label}</h2>
             {news === null && <p className="text-sm text-negative">Berita gagal dimuat. Coba lagi beberapa menit lagi.</p>}
             {news?.length === 0 && <p className="text-sm text-muted">Tidak ada berita dalam 7 hari terakhir.</p>}
             <ul className="rows">

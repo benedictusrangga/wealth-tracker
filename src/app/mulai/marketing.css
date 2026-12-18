@@ -1,0 +1,50 @@
+.intro { background:#faf8ef; color:#163c34; --accent:#104e42; --on-accent:white; --accent-hover:#093c32; --muted:#4c6059; --ink:#182e29; --line:#dce1d9; --surface:white; --sunk:#f2f5f1; --positive:#246747; --negative:#a63d2f; color-scheme:light }
+.intro>header,.intro footer,.intro nav,.signature,.sample {display:flex;align-items:center}
+.intro>header,.intro footer {max-width:1280px;margin:auto;padding:24px 5%;justify-content:space-between;font-size:15px;font-weight:500}
+.signature {gap:9px;font-size:22px;font-weight:650;letter-spacing:-.05em;line-height:1.2}
+.intro nav,.intro footer {gap:clamp(16px,3vw,44px)}
+.intro a:not(.btn,.btn-line):hover {text-decoration:underline;text-underline-offset:5px}
+.intro .btn,.intro .btn-line {border-radius:999px;padding-inline:22px}
+.intro main .btn,.intro .btn-line {min-height:52px;font-size:16px;padding-inline:25px}
+.vista {text-align:center;padding:clamp(44px,5vw,84px) 0 0;background:url(/brand/valley.webp) center 110px / 100% 640px no-repeat,linear-gradient(#faf8ef 748px,#103d36 748px);padding-bottom:75px}
+.vista h1,.intro main section:not(#kb) >div>h2,.intro .closing h2 {font-family:var(--font-serif),Georgia,serif;font-weight:400;line-height:1;letter-spacing:-.027em}
+.vista h1 {font-size:clamp(54px,6.7vw,108px)}
+.vista em {color:#28705a}
+.vista>p {font-size:clamp(16px,1.4vw,20px);margin:24px auto 28px;max-width:min(92%,560px);color:#394f47}
+#contoh {text-align:left;margin:66px auto 0;width:min(91%,970px);background:white;color:var(--ink);border-radius:20px;box-shadow:0 16px 60px #0d302b30;scroll-margin-top:12px}
+.sample {justify-content:space-between;padding:18px 3.5%;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sample .signature {font-size:17px;color:var(--accent);letter-spacing:-.02em}
+.chapter {max-width:1160px;margin:auto;display:grid;grid-template-columns:4fr 5fr;gap:10%;padding:100px 5%}
+.intro .chapter h2,.intro .closing h2 {font-size:clamp(42px,4.6vw,72px);margin:18px 0 32px}
+.chapter article,.chapter li,.chapter details {padding:20px 0;border-bottom:1px solid var(--line)}
+.chapter article,.chapter li {display:flex;gap:24px}
+.chapter article svg {flex:none;margin-top:5px}
+.chapter h3,.chapter li {font-size:20px;font-weight:500}
+.chapter article p,.chapter details p {color:var(--muted);font-size:16px;margin-top:6px}
+.chapter summary {font-size:17px}
+#cara {background:#e6ede0}
+#cara b {color:#44735e;font-size:15px;padding-top:4px}
+.closing {padding:64px 5%;text-align:center;background:#103d36;color:#faf8ef;--accent:#faf8ef;--on-accent:#103d36;--accent-hover:#dce8d6}
+.intro footer {flex-wrap:wrap;padding-block:42px}
+.intro footer .signature {margin-right:auto}
+@media(max-width:900px){
+.intro>header {flex-wrap:wrap;row-gap:12px}
+.intro nav {order:3;width:100%;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.intro nav a {display:grid;align-items:center;min-height:40px}
+.vista {padding-top:24px}
+.chapter{grid-template-columns:1fr;gap:4px;padding-block:56px}
+.vista{background-size:120% 520px,100% 100%;background-position:center 176px,center;background-image:url(/brand/valley.webp),linear-gradient(#faf8ef 690px,#103d36 690px)}
+}
+@media(max-width:560px){
+.intro>header{font-size:14px;padding:18px 4%}
+.intro>header>div{gap:12px}
+.intro>header .btn{padding-inline:12px;font-size:13px}
+.intro>header .signature{font-size:17px;gap:5px}
+.intro>header svg{width:23px}
+.vista h1{font-size:11.4vw}
+.vista>p{margin:20px auto 24px;max-width:88%}
+.vista{background-position:center 254px,center;background-size:110% 290px,100% 100%;background-image:url(/brand/valley.webp),linear-gradient(#faf8ef 538px,#103d36 538px);padding-bottom:42px}
+.intro main .btn,.intro .btn-line{font-size:14px;padding-inline:15px;min-height:46px}
+#contoh{margin-top:108px}
+.intro footer .signature{width:100%}
+}

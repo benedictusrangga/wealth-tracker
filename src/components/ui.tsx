@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, ChevronDown, CircleAlert, CircleCheck, Clock, Info } from "lucide-react";
 
-/** Tanda Wealth Tracker: garis naik di dalam kotak hijau tua. */
+/** Tanda Wealth Tracker: tiga daun bertingkat. */
 export function Logo({ size = 28, mono, className = "" }: { size?: number; mono?: boolean; className?: string }) {
   return (
     <svg aria-hidden width={size} height={size} viewBox="0 0 32 32" className={`shrink-0 ${className}`}>
-      {!mono && <rect width="32" height="32" rx="9" fill="var(--accent)" />}
-      {/* Huruf W yang lengan kanannya naik lebih tinggi: kekayaan yang tumbuh. */}
-      <path d="M7 11.5l3.7 9.5 5.3-8 5.3 8L25 8" fill="none" stroke={mono ? "currentColor" : "var(--on-accent)"} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path fill={mono ? "currentColor" : "var(--accent)"} d="M1 7Q15 7 15 21V31Q1 31 1 17ZM17 19V12Q17 1 31 1V6Q31 17 17 19ZM17 31Q17 20 31 16V20Q31 31 17 31Z" />
     </svg>
   );
 }
@@ -19,7 +17,8 @@ export function Logo({ size = 28, mono, className = "" }: { size?: number; mono?
 export function Money({ value, currency = "IDR", precise, signed, display, className = "" }: {
   value: number | string; currency?: string; precise?: boolean; signed?: boolean; display?: boolean; className?: string;
 }) {
-  const n = Number(value) || 0;
+  const n = Number(value);
+  if (value == null || !String(value).trim() || !Number.isFinite(n)) return <span aria-label="Belum tersedia">—</span>;
   const parts = new Intl.NumberFormat("id-ID", {
     style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: precise || currency !== "IDR" ? 2 : 0,
   }).formatToParts(Math.abs(n));
@@ -49,6 +48,7 @@ export function Delta({ value, percent, inverse, money = true, className = "" }:
     <span className={`inline-flex items-center gap-1 font-medium ${tone} ${className}`}>
       {!flat && <Icon aria-hidden size={15} strokeWidth={2.2} className="shrink-0" />}
       <span className="sr-only">{flat ? "Tetap" : up ? "Naik" : "Turun"}</span>
+      {!money && !pct && <span>{flat ? 'Tetap' : percent == null ? 'Tanpa pembanding' : '<0,1%'}</span>}
       {money && <Money value={value} signed className="[&_.cur]:text-current [&_.cur]:text-[length:1em]" />}
       {pct && <span className="num">{money ? `(${pct})` : pct}</span>}
     </span>
@@ -88,7 +88,7 @@ export function PageHeader({ title, description, action, eyebrow }: { title: str
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h1 className="font-display text-[2rem] leading-[1.1] tracking-[-0.01em] md:text-[2.375rem]">{title}</h1>
+        <h1 className="text-3xl font-semibold leading-tight tracking-[-0.04em] md:text-4xl">{title}</h1>
         {description && <p className="mt-2 max-w-prose text-muted">{description}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
@@ -110,9 +110,9 @@ export function SectionTitle({ children, action, description }: { children: Reac
 
 export function Empty({ icon, title, children, action }: { icon: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-control/60 bg-surface px-6 py-12 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface px-6 py-12 text-center">
       <span aria-hidden className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">{icon}</span>
-      <p className="font-display text-2xl leading-tight">{title}</p>
+      <p className="text-xl font-semibold leading-tight">{title}</p>
       {children && <p className="max-w-md text-muted">{children}</p>}
       {action && <div className="mt-1 flex flex-wrap justify-center gap-2">{action}</div>}
     </div>
@@ -174,7 +174,7 @@ export function Stat({ label, value, tone = "", icon, sub }: { label: string; va
 /** Angka utama sebagai satu strip bergaris tipis, bukan empat kotak terpisah. */
 export function StatCards({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line *:bg-surface *:p-4 md:*:p-5 lg:grid-cols-4 ${className}`}>
+    <dl className={`metrics grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line *:bg-surface *:p-4 md:*:p-5 lg:grid-cols-4 ${className}`}>
       {children}
     </dl>
   );

@@ -15,12 +15,12 @@ async function Account({ wide }: { wide?: boolean }) {
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="workspace min-h-dvh md:grid md:grid-cols-[214px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
       <a href="#isi" className="btn sr-only z-50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Lompat ke isi</a>
-      <aside className="hidden border-r border-line md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:px-3 md:py-4">
+      <aside className="rail hidden border-r border-line md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:px-3 md:py-4">
         <Link href="/" className="flex items-center gap-2.5 rounded-[10px] px-3 py-1.5">
           <Logo />
-          <span className="font-display text-[1.375rem] leading-none tracking-[-0.01em]">Wealth Tracker</span>
+          <span className="text-lg font-semibold leading-none tracking-[-0.04em]">Wealth Tracker</span>
         </Link>
         <Suspense>
           <Nav />
@@ -32,10 +32,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-page/85 px-4 backdrop-blur-md md:px-8">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-surface px-4 md:px-8">
           <Link href="/" className="flex items-center gap-2 md:hidden" aria-label="Wealth Tracker, ke Ringkasan">
             <Logo size={26} />
-            <span className="font-display text-xl leading-none">Wealth Tracker</span>
+            <span className="text-base font-semibold tracking-tight leading-none">Wealth Tracker</span>
           </Link>
           <div className="flex flex-1 justify-end md:justify-start">
             <CommandMenu />
@@ -50,7 +50,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
         <main
           id="isi" tabIndex={-1}
-          className="mx-auto max-w-[1120px] space-y-8 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-10 md:pb-16"
+          className="mx-auto max-w-[1120px] space-y-6 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] outline-none md:px-8 md:pt-10 md:pb-16"
         >{children}</main>
       </div>
       <Suspense>

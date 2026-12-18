@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Arah A: private bank yang tenang. Latar putih netral, tinta hampir hitam, satu aksen hijau tua.
+ * Latar gading, tinta arang dan aksen hijau.
  * Semua warna lewat token ini. Kontras teks ≥ 4,5:1, garis kontrol ≥ 3:1 (terang dan gelap).
  */
 :root {
   color-scheme: light dark;
-  --page: #ffffff;
+  --page: #f6f6ef;
   --surface: #ffffff;
-  --sunk: #f5f5f4;
-  --ink: #141414;
-  --muted: #5c5c59;
-  --line: #e7e7e4;
-  --control: #8a8a86;
-  --accent: #1f4d3a;
+  --sunk: #edf1eb;
+  --ink: #192e29;
+  --muted: #52645f;
+  --line: #dbe2dc;
+  --control: #788780;
+  --accent: #104e42;
   --accent-hover: #173c2d;
   --accent-soft: #e3ece5;
   --on-accent: #ffffff;
@@ -25,7 +25,7 @@
   --positive-soft: #e2eedf;
   --overlay: rgb(20 20 19 / 0.45);
   /* Kelas aset: tenang dan bisa dibedakan, ≥ 3:1 terhadap permukaan. */
-  --series-1: #1f4d3a;
+  --series-1: #104e42;
   --series-2: #3e6a8a;
   --series-3: #b4583a;
   --series-4: #9a7516;
@@ -35,17 +35,17 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0e0f0d;
-    --surface: #161714;
-    --sunk: #1c1d1a;
+    --page: #0d1917;
+    --surface: #152522;
+    --sunk: #20332e;
     --ink: #f2f0ea;
-    --muted: #a8a69f;
-    --line: #2a2b27;
-    --control: #6e6b64;
+    --muted: #afc2ba;
+    --line: #344a43;
+    --control: #80938a;
     --accent: #7fc4a0;
     --accent-hover: #96d2b2;
     --accent-soft: #1d2b23;
-    --on-accent: #0e0f0d;
+    --on-accent: #0d1917;
     --positive: #7fc48a;
     --negative: #f09a8a;
     --warning: #e7b65a;
@@ -104,18 +104,18 @@ body {
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-line bg-surface p-5 md:p-6; }
+  .card { @apply rounded-xl border border-line bg-surface p-4 sm:p-6; }
   .label { @apply mb-1.5 block text-[13px] font-medium text-muted; }
   .eyebrow { @apply text-xs font-medium tracking-[0.06em] text-muted uppercase; }
   .num { font-variant-numeric: tabular-nums lining-nums; }
   .input {
-    @apply min-h-11 w-full rounded-[10px] border border-control bg-surface px-3 py-2 text-base text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted;
+    @apply min-h-11 w-full rounded-lg border border-control bg-surface px-3 py-2 text-base text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-muted;
   }
   .input:hover { border-color: var(--muted); }
   .input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .input[aria-invalid="true"] { border-color: var(--negative); }
   .btn, .btn-danger, .btn-line, .btn-quiet {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out select-none active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
   }
   .btn { @apply bg-accent text-on-accent hover:bg-(--accent-hover); }
   .btn-danger { @apply bg-negative text-surface hover:opacity-90; }
@@ -129,7 +129,7 @@ body {
     @apply border-accent bg-accent-soft font-medium text-accent;
   }
   .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .segmented { @apply inline-flex rounded-[10px] border border-line bg-sunk p-0.5; }
+  .segmented { @apply inline-flex rounded-lg border border-line bg-sunk p-0.5; }
   .segmented > * {
     @apply inline-flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-3 text-sm whitespace-nowrap text-muted transition-colors duration-150 hover:text-ink;
   }
@@ -141,9 +141,9 @@ body {
 }
 
 /* Uang: "Rp" lebih kecil dan tenang, angka tabular. */
-.money { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.money { font-variant-numeric: tabular-nums lining-nums; overflow-wrap:anywhere; }
 .money .cur { color: var(--muted); font-size: 0.8em; margin-right: 0.2em; font-weight: 400; }
-.money-display .cur { font-family: var(--font-geist), ui-sans-serif, sans-serif; font-size: 0.36em; margin-right: 0.35em; vertical-align: 1.05em; letter-spacing: 0.02em; }
+.money-display .cur { font-family: var(--font-geist), ui-sans-serif, sans-serif; font-size: .55em; margin-right: 0.35em; vertical-align: .55em; letter-spacing: 0.02em; }
 html[data-privat] .money { filter: blur(0.42em); user-select: none; }
 html[data-privat] .money-display { filter: blur(0.2em); }
 @media (prefers-reduced-motion: no-preference) {
@@ -187,3 +187,49 @@ a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: tr
 summary::-webkit-details-marker { display: none; }
 ::selection { background: var(--accent-soft); color: var(--ink); }
 @media (forced-colors: active) { .meter-fill { background: Highlight; } }
+
+.workspace {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rail {background:#103d36;color:#fffaf0;--muted:#c5d9cf;--line:#40645c;--accent:#bce4bc;--ink:#fffaf0;--sunk:#245147;--surface:#103d36;--on-accent:#103d36}
+.rail details {--accent-soft:#285748;--negative:#ffb7a9}
+.rail nav a[aria-current] {background:#d6edcf;color:#103d36;--accent:#103d36}
+.rail .eyebrow {letter-spacing:.1em;font-size:12px}
+.workspace .card,.metrics,.workspace .input {min-width:0}
+.workspace details.card[open] {border-color:var(--control)}
+.workspace .card {box-shadow:0 2px 3px #18352b04}
+.workspace .rows > :is(li,tr):hover {background:var(--sunk)}
+.workspace .metrics {border-radius:12px}
+.metrics>div:first-child {background:var(--accent-soft)}
+.metrics dt {font-size:14px;font-weight:500}
+.metrics dd:first-of-type {letter-spacing:-.035em}
+.workspace .segmented {max-width:100%;flex-wrap:wrap}
+.workspace .segmented>[aria-pressed=true],.worth .segmented>[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+.worth {padding:clamp(16px,3vw,34px)}
+#contoh .worth {border:0;border-radius:20px}
+.worth dl>div {border-left:3px solid var(--accent);padding-left:12px}
+.worth dl>div+div {border-color:#c48d4c}
+.worth .segmented {max-width:100%;flex-wrap:wrap}
+.worth .segmented button {min-width:42px}
+.access {background:var(--surface)}
+.access h1 {font-family:var(--font-geist),sans-serif;font-size:clamp(1.75rem,3vw,2.15rem);letter-spacing:-.045em;font-weight:600;line-height:1.15}
+.access input,.access .btn {min-height:48px}
+.workspace details:has(>table),.workspace div:has(>table) {overflow-x:auto;max-width:100%}
+.workspace dialog {scroll-padding:5rem 0 3rem}
+@media(min-width:1024px){
+.access aside {background:#faf8ef url(/brand/valley.webp) 75% bottom / max(100%, 115vh) 62% no-repeat;color:#103d36;--accent:#104e42}
+}
+@media(max-width:1023px){
+.access {grid-template-rows:auto 1fr}
+.metrics dd:first-of-type {font-size:clamp(15px,4vw,18px)}
+}
+@media(max-width:560px){
+.worth .segmented button {padding-inline:8px}
+.worth dl dd {font-size:15px}
+.workspace .metrics>div {padding:14px 12px}
+.workspace main .btn,.workspace main .btn-line {white-space:normal}
+.workspace>div>header {gap:4px;padding-inline:12px}
+.workspace>div>header a {flex:none;white-space:nowrap}
+.workspace>div>header .btn-line {padding-inline:10px}
+.workspace>div>header>a span {font-size:15px}
+@media(max-width:355px){.workspace>div>header>a span{display:none}}
+.workspace :is(.card,form) > * {min-width:0}
+}

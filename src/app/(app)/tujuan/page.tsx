@@ -66,7 +66,7 @@ async function Goals() {
                     <p className="text-sm font-medium num">{formatPercent(Math.min(percent, 100), 0)}</p>
                   </div>
                   <Meter value={percent} label={`Progres ${g.name}`} tone={g.done ? "good" : "accent"} />
-                  <p className="text-[13px] text-muted">dari target <Money value={g.target_amount} /></p>
+                  <p className="text-[13px] text-muted">Target <Money value={g.target_amount} /> · Sisa <Money value={Math.max(0, g.target_amount - g.current)} /></p>
                 </div>
                 <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line text-sm *:bg-sunk *:px-4 *:py-3">
                   <div><dt className="text-[13px] text-muted">Rencana per bulan</dt><dd className="font-medium"><Money value={g.monthly_plan} /></dd></div>

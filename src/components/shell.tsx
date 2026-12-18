@@ -142,6 +142,7 @@ export function CommandMenu() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]") && !dialog.current?.open) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (dialog.current?.open) close(); else open(); return; }
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || dialog.current?.open) return;
       if (e.key === "n" || e.key === "N") { e.preventDefault(); router.push("/catat"); }
@@ -181,7 +182,7 @@ export function CommandMenu() {
           <Search aria-hidden size={18} className="shrink-0 text-muted" />
           <input
             ref={input} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onListKey}
-            role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-activedescendant={results[active] ? `${id}-${active}` : undefined}
+            aria-label="Cari menu atau aksi" role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-activedescendant={results[active] ? `${id}-${active}` : undefined}
             aria-autocomplete="list" placeholder="Ketik nama menu atau aksi…" autoComplete="off" spellCheck={false}
             className="min-h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
           />

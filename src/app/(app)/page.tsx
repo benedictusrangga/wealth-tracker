@@ -29,7 +29,7 @@ function Greeting({ name, welcome }: { name: string; welcome?: boolean }) {
   return (
     <header className="rise">
       <p className="eyebrow">{today}</p>
-      <h1 className="mt-1 font-display text-[2rem] leading-[1.1] md:text-[2.375rem]">{welcome ? "Selamat datang" : greeting(hour)}{name && `, ${name}`}</h1>
+      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{welcome ? "Selamat datang" : greeting(hour)}{name && `, ${name}`}</h1>
     </header>
   );
 }
@@ -68,7 +68,7 @@ function Welcome({ name, today }: { name: string; today: string }) {
               </li>
             ))}
           </ul>
-          <p className="flex items-start gap-2 text-[13px] text-muted"><ShieldCheck aria-hidden size={16} className="mt-0.5 shrink-0 text-accent" />Data Anda hanya bisa dibaca oleh akun ini. Tekan H kapan saja untuk menyamarkan saldo.</p>
+          <p className="flex items-start gap-2 text-[13px] text-muted"><ShieldCheck aria-hidden size={16} className="mt-0.5 shrink-0 text-accent" />Gunakan ikon mata atau tekan H untuk menyamarkan saldo.</p>
         </aside>
       </section>
     </>

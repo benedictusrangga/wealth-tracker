@@ -170,7 +170,7 @@ async function Cashflow({ searchParams }: Props) {
       </div>
 
       <section className="space-y-3">
-        <SectionTitle>Transaksi</SectionTitle>
+        <SectionTitle description={filtered ? `${rows.length} dari ${all.length} transaksi cocok dengan filter` : `${all.length} transaksi bulan ini`}>Transaksi</SectionTitle>
         {all.length > 0 && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div role="group" aria-label="Saring jenis" className="flex flex-wrap gap-2">
