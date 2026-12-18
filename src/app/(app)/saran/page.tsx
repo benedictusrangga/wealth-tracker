@@ -22,7 +22,7 @@ async function Advice() {
   const TONE = { bad: "bg-negative-soft text-negative", warn: "bg-warning-soft text-warning", neutral: "bg-accent-soft text-accent" } as const;
   return (
     <>
-      <section className="rise card grid gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] md:p-8">
+      <section className="rise card grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] lg:p-6">
         <div className="space-y-3">
           <p className="eyebrow">Kesehatan keuangan · {formatMonth(o.month)}</p>
           {score === null ? (

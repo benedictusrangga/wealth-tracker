@@ -98,8 +98,8 @@ export function ImportForm({ accounts }: { accounts: { id: string; name: string 
         <label className="group relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-control/60 bg-sunk/60 px-4 py-4 text-center transition-colors hover:border-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
           <FileUp aria-hidden size={20} className="text-accent" />
           <span className="text-sm font-medium">{file ? file.name : "Pilih file CSV atau Excel"}</span>
-          <span className="text-[12px] text-muted">{file ? `${file.rows.length} baris terbaca. Pilih lagi untuk mengganti.` : "Baris pertama berisi judul kolom. Maksimal 1.000 baris, 5 MB."}</span>
-          <input className="absolute inset-0 cursor-pointer opacity-0" type="file" accept=".csv,.xlsx" aria-label="File CSV atau Excel" onChange={(e) => load(e.target.files?.[0])} />
+          <span className="text-[13px] text-muted">{file ? `${file.rows.length} baris terbaca. Pilih lagi untuk mengganti.` : "Baris pertama berisi judul kolom. Maksimal 1.000 baris, 5 MB."}</span>
+          <input className="absolute inset-0 size-full cursor-pointer opacity-0" type="file" accept=".csv,.xlsx" aria-label="File CSV atau Excel" onChange={(e) => load(e.target.files?.[0])} />
         </label>
         </div>
       </section>

@@ -165,7 +165,7 @@ export function CommandMenu() {
     <>
       <button
         type="button" onClick={open}
-        className="group hidden min-h-10 w-full max-w-sm cursor-pointer items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3 text-sm text-muted transition-colors hover:border-control md:flex"
+        className="group hidden min-h-10 w-full max-w-xs cursor-pointer items-center gap-2.5 rounded-lg border border-transparent bg-sunk px-3 text-sm text-muted transition-colors hover:border-control md:flex"
       >
         <Search aria-hidden size={16} strokeWidth={1.75} />
         <span className="flex-1 text-left">Cari menu atau aksi…</span>
@@ -184,11 +184,11 @@ export function CommandMenu() {
             ref={input} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onListKey}
             aria-label="Cari menu atau aksi" role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-activedescendant={results[active] ? `${id}-${active}` : undefined}
             aria-autocomplete="list" placeholder="Ketik nama menu atau aksi…" autoComplete="off" spellCheck={false}
-            className="min-h-14 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
+            className="min-h-14 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
           />
           <kbd className="hidden rounded-md border border-line bg-sunk px-1.5 py-0.5 text-[11px] text-muted sm:block">Esc</kbd>
         </div>
-        <ul id={`${id}-list`} role="listbox" aria-label="Hasil" className="max-h-[min(60vh,24rem)] overflow-y-auto p-2">
+        <ul id={`${id}-list`} role="listbox" aria-label="Hasil" className="max-h-[min(60dvh,24rem)] overflow-y-auto p-2">
           {!results.length && <li className="px-3 py-8 text-center text-sm text-muted">Tidak ada yang cocok dengan “{query}”.</li>}
           {results.map((c, i) => {
             const header = i === 0 || results[i - 1].group !== c.group ? c.group : null;
@@ -214,7 +214,7 @@ export function CommandMenu() {
 
 export function CatatButton() {
   return (
-    <Link className="btn hidden md:inline-flex" href="/catat" title="Catat transaksi (N)">
+    <Link className="btn hidden lg:inline-flex" href="/catat" title="Catat transaksi (N)">
       <Plus aria-hidden size={17} strokeWidth={2.2} /> Catat
       <kbd className="ml-0.5 rounded border border-on-accent/30 px-1 text-[11px] leading-4 font-normal opacity-80">N</kbd>
     </Link>

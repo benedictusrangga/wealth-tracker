@@ -1,6 +1,6 @@
 "use client";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatPercent, formatRupiah } from "@/lib/format";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatCompact, formatMonth, formatPercent, formatRupiah } from "@/lib/format";
 import { CLASS_COLORS } from "@/lib/labels";
 import { Money } from "./ui";
 
@@ -42,9 +42,10 @@ export function CashflowBars({ data, current }: { data: { month: string; income:
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 0, left: 0, bottom: 0 }} barGap={3} barCategoryGap="28%">
             <XAxis dataKey="month" tickFormatter={monthShort} tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} />
-            <YAxis hide domain={[0, "auto"]} />
+            <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 4" />
+            <YAxis width={52} tickFormatter={formatCompact} tick={{ fill: "var(--muted)", fontSize: 12 }} tickLine={false} axisLine={false} domain={[0, "auto"]} />
             <Tooltip
-              cursor={{ fill: "var(--sunk)" }} labelFormatter={(m) => monthShort(String(m))}
+              cursor={{ fill: "var(--sunk)" }} labelFormatter={(m) => formatMonth(String(m))}
               formatter={(value, name) => [formatRupiah(Number(value)), name === "income" ? "Pemasukan" : "Pengeluaran"]}
               contentStyle={{ background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 12, fontSize: 13 }}
               itemStyle={{ color: "var(--ink)" }} labelStyle={{ color: "var(--muted)" }}
@@ -60,11 +61,16 @@ export function CashflowBars({ data, current }: { data: { month: string; income:
         <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-accent" />Pemasukan</span>
         <span className="inline-flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-(--series-3)" />Pengeluaran</span>
       </p>
-      <table className="sr-only">
-        <caption>Pemasukan dan pengeluaran per bulan</caption>
+      <details className="mt-2 text-sm">
+        <summary className="flex min-h-11 cursor-pointer items-center text-accent">Rincian bulanan</summary>
+        <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="Arus kas per bulan">
+        <table className="w-full text-right whitespace-nowrap [&_th:first-child]:text-left [&_td]:pl-3 [&_th]:py-2 [&_th]:font-medium">
+        <caption className="sr-only">Pemasukan dan pengeluaran per bulan</caption>
         <thead><tr><th scope="col">Bulan</th><th scope="col">Pemasukan</th><th scope="col">Pengeluaran</th></tr></thead>
-        <tbody>{data.map((d) => <tr key={d.month}><th scope="row">{d.month}</th><td>{formatRupiah(d.income)}</td><td>{formatRupiah(d.expense)}</td></tr>)}</tbody>
+        <tbody className="rows">{data.map((d) => <tr key={d.month}><th scope="row">{formatMonth(d.month)}</th><td><Money value={d.income} /></td><td><Money value={d.expense} /></td></tr>)}</tbody>
       </table>
+        </div>
+      </details>
     </>
   );
 }
@@ -74,6 +80,6 @@ function Shaped({ x, y, width, height, fill, payload, current }: ShapeProps & { 
   if (!height || height < 0) return null;
   const r = Math.min(4, width / 2, height);
   const d = `M${x},${y + height}V${y + r}Q${x},${y} ${x + r},${y}H${x + width - r}Q${x + width},${y} ${x + width},${y + r}V${y + height}Z`;
-  return <path d={d} fill={fill} opacity={payload.month === current ? 1 : 0.38} />;
+  return <path d={d} fill={fill} opacity={payload.month === current ? 1 : 0.66} />;
 }
 

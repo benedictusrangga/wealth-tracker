@@ -6,7 +6,7 @@ Latar gading mengurangi silau. Hijau hutan menandai navigasi dan aksi. Angka uta
 
 Semua warna hanya lewat token di `src/app/globals.css` (terang dan gelap mengikuti sistem). Jangan menulis hex di komponen, kecuali panel merek di halaman masuk yang memang selalu hijau.
 
-Nilai warna lengkap ada di globals.css. Permukaan utama memakai #f6f6ef dan #ffffff pada tema terang, #0d1917 dan #152522 pada tema gelap. Navigasi desktop tetap hijau tua. Halaman pengantar memakai palet terang tetap.
+Nilai warna lengkap ada di globals.css. Permukaan utama memakai #f6f6ef dan #ffffff pada tema terang, #0d1917 dan #152522 pada tema gelap. Untuk aplikasi, lihat [tema ruang kerja](workspace.md) dan token di src/app/(app)/workspace.css. Halaman pengantar memakai palet terang tetap.
 
 Teks di atas `accent` memakai `text-on-accent`, bukan `text-white`.
 

@@ -152,11 +152,11 @@ export function CompoundCalculator() {
             <ul className="my-3 flex flex-wrap gap-4 text-sm text-muted">
               {Object.values(SERIES).map(([label, color]) => (
                 <li key={label} className="flex items-center gap-2">
-                  <span aria-hidden className="h-0.5 w-5" style={{ background: color }} /> {label}
+                  <span aria-hidden className="w-5 border-t-2" style={{ borderColor: color, borderStyle: label === SERIES.contributed[0] ? "dashed" : "solid" }} /> {label}
                 </li>
               ))}
             </ul>
-            <div className="h-72">
+            <div className="h-56 lg:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={result.rows} margin={{ top: 8, right: 12, left: 0, bottom: 4 }}>
                   <CartesianGrid vertical={false} stroke="var(--line)" />
@@ -171,7 +171,7 @@ export function CompoundCalculator() {
                   />
                   {Object.entries(SERIES).map(([key, [label, color]]) => (
                     <Line
-                      key={key} dataKey={key} name={label} stroke={color} strokeWidth={2} dot={false}
+                      key={key} dataKey={key} name={label} stroke={color} strokeDasharray={key === "contributed" ? "5 4" : undefined} strokeWidth={2} dot={false}
                       activeDot={{ r: 5, stroke: "var(--surface)", strokeWidth: 2 }} isAnimationActive={false}
                     />
                   ))}
@@ -181,7 +181,7 @@ export function CompoundCalculator() {
           </section>
 
           <details className="card group">
-            <summary className="flex cursor-pointer list-none items-center justify-between font-medium">Tabel tahunan<span className="text-sm font-normal text-accent group-open:hidden">Tampilkan</span><span className="hidden text-sm font-normal text-accent group-open:inline">Sembunyikan</span></summary>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-medium">Tabel tahunan<span className="text-sm font-normal text-accent group-open:hidden">Tampilkan</span><span className="hidden text-sm font-normal text-accent group-open:inline">Sembunyikan</span></summary>
             <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel tahunan">
               <table className="w-full text-right text-sm whitespace-nowrap tabular-nums">
                 <thead className="text-[12px] tracking-[0.06em] text-muted uppercase">

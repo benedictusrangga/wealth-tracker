@@ -68,7 +68,7 @@ async function Settings() {
           ))}
         </div>
       </Group>
-      <Group title="Privasi dan pintasan" description="Supaya nyaman dipakai di tempat umum dan lebih cepat dengan keyboard.">
+      <Group title="Privasi dan pintasan" description="Pilih ikon matahari atau bulan di bagian atas untuk mengatur tema di perangkat ini.">
         <ul className="rows text-sm">
           {([["Sembunyikan semua saldo", "H", "atau ikon mata di kanan atas"], ["Catat transaksi", "N", "dari halaman mana saja"], ["Cari menu atau aksi", "Ctrl K", "⌘ K di Mac"]] as const).map(([label, key, note]) => (
             <li key={label} className="flex items-center justify-between gap-3 py-2.5">

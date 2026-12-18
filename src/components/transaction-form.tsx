@@ -38,14 +38,14 @@ export function TransactionForm({ accounts, categories, today, tx }: {
 
       <div className="sm:col-span-full">
         <Field
-          name="amount" label={`Jumlah (${currency})`} placeholder="0" money required autoFocus={!tx}
+          name="amount" label={`Jumlah (${currency})`} placeholder="0" money required
           value={amount} onChange={(e) => setAmount(e.target.value)}
-          className="input min-h-16 font-display text-[2.5rem] leading-none tracking-[-0.01em] num"
+          className="input min-h-16 font-semibold text-3xl leading-tight tracking-tight num"
           hint={shorthand ? `= ${formatMoney(parsed!, currency)}` : "Bisa diketik singkat: 35rb, 250k, atau 1,5jt."}
         />
       </div>
 
-      {kind === "transfer" && <p className="sm:col-span-full text-sm text-muted">Transfer antar rekening sendiri tidak dihitung sebagai pemasukan atau pengeluaran.</p>}
+      {kind === "transfer" && <p className="sm:col-span-full text-sm text-muted">Transfer antarrekening sendiri tidak dihitung sebagai pemasukan atau pengeluaran.</p>}
       <ChipGroup name="account_id" label={kind === "transfer" ? "Dari rekening" : "Rekening"} options={accounts} value={from} onChange={setFrom} />
       {kind === "transfer" ? (
         <>

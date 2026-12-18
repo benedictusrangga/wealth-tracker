@@ -24,7 +24,7 @@ export function ActionForm({ action, children, submit = "Simpan", reset, hidden,
   }, [state, reset, close]);
   return (
     <form
-      ref={ref} className={className} onReset={onReset}
+      ref={ref} aria-busy={pending} className={className} onReset={onReset}
       // onSubmit, bukan action: isian tetap ada jika penyimpanan gagal.
       onSubmit={(event) => {
         event.preventDefault();
@@ -38,11 +38,11 @@ export function ActionForm({ action, children, submit = "Simpan", reset, hidden,
       <div className="flex flex-wrap items-center gap-3 pt-1 sm:col-span-full">
         <button className={`${danger ? "btn-danger" : "btn"} ${wideSubmit ? "w-full sm:w-auto sm:min-w-40" : ""}`} disabled={pending}>
           {pending && <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />}
-          {pending ? "Menyimpan…" : submit}
+          {pending ? (danger ? "Menghapus…" : "Menyimpan…") : submit}
         </button>
-        {cancel && <button type="button" className="btn-line" onClick={() => close?.()}>{cancel}</button>}
-        <p aria-live="polite" className={`inline-flex items-center gap-1.5 text-sm font-medium ${state.error ? "text-negative" : "text-positive"}`}>
-          {!state.error && state.message && <CircleCheck aria-hidden size={16} />}{state.error ?? state.message}
+        {cancel && <button disabled={pending} type="button" className="btn-line" onClick={() => close?.()}>{cancel}</button>}
+        <p role={state.error ? "alert" : "status"} className={`inline-flex items-center gap-1.5 text-sm font-medium ${state.error ? "text-negative" : "text-positive"}`}>
+          {!pending && !state.error && state.message && <CircleCheck aria-hidden size={16} />}{!pending && (state.error ?? state.message)}
         </p>
       </div>
     </form>

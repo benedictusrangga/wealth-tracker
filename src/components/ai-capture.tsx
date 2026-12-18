@@ -75,7 +75,7 @@ export function AiCapture({ accounts, categories, sources = ["teks", "struk", "m
     <section className="card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg font-semibold tracking-[-0.01em]">
-          <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-accent-soft text-accent"><Sparkles size={15} /></span>
+          <span aria-hidden className="grid size-7 place-items-center rounded-lg bg-(--info-soft) text-(--info)"><Sparkles size={15} /></span>
           Catat dengan AI
         </h2>
         {sources.length > 1 && (
@@ -98,9 +98,9 @@ export function AiCapture({ accounts, categories, sources = ["teks", "struk", "m
         <label className="relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-control/60 bg-sunk/60 px-4 py-4 text-center transition-colors hover:border-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
           {source === "struk" ? <Camera aria-hidden size={20} className="text-accent" /> : <FileUp aria-hidden size={20} className="text-accent" />}
           <span className="text-sm font-medium break-all">{file ? file.name : source === "struk" ? "Foto atau pilih gambar struk" : "Pilih screenshot atau PDF mutasi"}</span>
-          <span className="text-[12px] text-muted">{file ? "Pilih lagi untuk mengganti." : "Maksimal 4 MB."}</span>
+          <span className="text-[13px] text-muted">{file ? "Pilih lagi untuk mengganti." : "Maksimal 4 MB."}</span>
           <input
-            key={fileKey} className="absolute inset-0 cursor-pointer opacity-0" type="file" accept={source === "struk" ? "image/*" : "image/*,application/pdf"}
+            key={fileKey} className="absolute inset-0 size-full cursor-pointer opacity-0" type="file" accept={source === "struk" ? "image/*" : "image/*,application/pdf"}
             aria-label={source === "struk" ? "Foto struk" : "Screenshot atau PDF mutasi"}
             capture={source === "struk" ? "environment" : undefined}
             onChange={(e) => { setFile(e.target.files?.[0] ?? null); setRows(null); setState({}); }}

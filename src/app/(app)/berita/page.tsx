@@ -30,7 +30,7 @@ async function Feed() {
   return (
     <>
       <NewsSummary feeds={headlines} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 [&>section:only-child]:col-span-full">
         {feeds.map(({ label, news }) => (
           <section key={label} className="card space-y-2">
             <h2 className="border-b border-line pb-3 text-lg font-semibold">{label}</h2>
@@ -41,8 +41,8 @@ async function Feed() {
                 <li key={n.url}>
                   <a className="group -mx-2 flex items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-sunk" href={n.url} target="_blank" rel="noreferrer">
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm leading-snug break-words">{n.title}</span>
-                      <span className="mt-1 block text-[12px] text-muted">{n.source && `${n.source} · `}{formatDateTime(n.at)}</span>
+                      <span className="block text-[15px] font-medium leading-snug break-words">{n.title}</span>
+                      <span className="mt-1 block text-[13px] text-muted">{n.source && `${n.source} · `}{formatDateTime(n.at)}</span>
                     </span>
                     <ArrowUpRight aria-hidden size={16} className="mt-0.5 shrink-0 text-control group-hover:text-accent" />
                   </a>

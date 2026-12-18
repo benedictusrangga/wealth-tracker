@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 };
 
 // Dipasang sebelum halaman tergambar, agar saldo tidak sempat terlihat saat mode privat aktif.
-const PRIVACY = `try{if(localStorage.getItem("wt-privat")==="1")document.documentElement.setAttribute("data-privat","")}catch(e){}`;
+const PRIVACY = `try{const t=localStorage.getItem("wt-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("wt-privat")==="1")document.documentElement.setAttribute("data-privat","")}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

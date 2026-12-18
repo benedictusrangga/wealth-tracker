@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { daysBetween } from "@/lib/finance";
 import { formatCompact, formatDate, formatRupiah } from "@/lib/format";
 import { Badge, Delta, Money } from "./ui";
@@ -19,8 +19,8 @@ type RangeKey = (typeof RANGES)[number]["key"];
 const shortDate = (day: string) =>
   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 
-export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: {
-  series: Point[]; netWorth: number; assets: number; liabilities: number; issues: number;
+export function NetWorthHero({ compact = false, series, netWorth, assets, liabilities, issues }: {
+  compact?: boolean; series: Point[]; netWorth: number; assets: number; liabilities: number; issues: number;
 }) {
   const last = series.at(-1)?.day;
   const span = series.length > 1 ? daysBetween(series[0].day, last!) : 0;
@@ -32,7 +32,7 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
     return last ? series.filter((p) => daysBetween(p.day, last) <= r.days) : series;
   }, [series, range, last]);
 
-  const point = hover !== null ? data[hover] : null;
+  const point = !compact && hover !== null ? data[hover] : null;
   const shown = point?.value ?? netWorth;
   const start = data[0];
   // Saat ada aset tanpa harga, angka hari ini belum lengkap dan tidak dibandingkan dengan tren.
@@ -42,7 +42,7 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
   const rangeTitle = RANGES.find((x) => x.key === range)!.title;
 
   return (
-    <section aria-labelledby="kb" className="worth card space-y-5">
+    <section aria-labelledby="kb" className={compact ? "worth card overview" : "worth card space-y-5"}>
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div className="min-w-0">
           <h2 id="kb" className="eyebrow">Kekayaan bersih{point && <span className="normal-case tracking-normal"> · {formatDate(point.day)}</span>}</h2>
@@ -71,7 +71,7 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
 
       <div className="border-t border-line pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-2">
-          <h3 className="text-sm font-medium text-muted">Tren kekayaan bersih (Rp)</h3>
+          <h3 className="text-sm font-medium text-muted">{compact ? "Tren (Rp)" : "Tren kekayaan bersih (Rp)"}</h3>
           {series.length > 1 && (
             <div className="segmented" role="group" aria-label="Rentang waktu">
               {RANGES.map((r) => (
@@ -82,22 +82,30 @@ export function NetWorthHero({ series, netWorth, assets, liabilities, issues }: 
         </div>
         {data.length > 1 ? (
           <>
-            <div className="h-48 md:h-56">
+            <div className={compact ? "trend-plot" : "h-48 md:h-56"}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={data} margin={{ top: 12, right: 12, left: 12, bottom: 0 }}
-                  onMouseMove={(s) => { const i = Number(s?.activeTooltipIndex); setHover(Number.isFinite(i) ? i : null); }}
+                  onMouseMove={(s) => { if (compact) return; const i = Number(s?.activeTooltipIndex); setHover(Number.isFinite(i) ? i : null); }}
                   onMouseLeave={() => setHover(null)}
                 >
                   <defs>
                     <linearGradient id="nw-fill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.18} />
+                      <stop offset="0%" stopColor="var(--accent)" stopOpacity={compact ? 0.11 : 0.18} />
                       <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
+                  {compact && <CartesianGrid vertical={false} stroke="var(--line)" strokeDasharray="3 4" />}
                   <XAxis dataKey="day" tickFormatter={shortDate} minTickGap={56} tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} dy={6} />
                   <YAxis orientation="right" width={56} domain={["auto", "auto"]} tickFormatter={formatCompact} tick={{ fill: "var(--muted)", fontSize: 12 }} axisLine={false} tickLine={false} tickCount={4} />
-                  <Tooltip content={() => null} cursor={{ stroke: "var(--control)", strokeDasharray: "3 3" }} />
+                  <Tooltip content={({active, payload}) => {
+                    const item: Point | undefined = payload?.[0]?.payload;
+                    if (!compact || !active || !item) return null;
+                    return <div className="rounded-lg border border-line bg-surface px-3 py-2 text-sm shadow-sm">
+                      <p className="text-muted">{formatDate(item.day)}</p>
+                      <Money className="font-semibold" value={item.value} />
+                    </div>;
+                  }} cursor={{ stroke: "var(--control)", strokeDasharray: "3 3" }} />
                   <Area
                     dataKey="value" type="monotone" stroke="var(--accent)" strokeWidth={2} fill="url(#nw-fill)" isAnimationActive={false}
                     activeDot={{ r: 4.5, fill: "var(--accent)", stroke: "var(--surface)", strokeWidth: 2 }}

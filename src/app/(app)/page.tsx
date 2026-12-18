@@ -27,9 +27,9 @@ function Greeting({ name, welcome }: { name: string; welcome?: boolean }) {
   const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Jakarta" }).format(now));
   const today = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" }).format(now);
   return (
-    <header className="rise">
+    <header className="rise welcome-line">
       <p className="eyebrow">{today}</p>
-      <h1 className="mt-1 text-3xl font-semibold tracking-tight">{welcome ? "Selamat datang" : greeting(hour)}{name && `, ${name}`}</h1>
+      <h1 className="font-display text-[2.35rem] leading-tight tracking-tight">{welcome ? "Selamat datang" : greeting(hour)}{name && `, ${name}`}</h1>
     </header>
   );
 }
@@ -152,12 +152,12 @@ async function Summary() {
   return (
     <>
       <Greeting name={name} />
-      {jar.get("wt-setup")?.value !== "tutup" && <Setup o={o} />}
+
       <div className="rise-2">
-        <NetWorthHero series={trend} netWorth={o.netWorth} assets={o.assets} liabilities={o.liabilities} issues={o.issues} />
+        <NetWorthHero compact series={trend} netWorth={o.netWorth} assets={o.assets} liabilities={o.liabilities} issues={o.issues} />
       </div>
 
-      <section aria-labelledby="bulan" className="rise-3 space-y-3">
+      <section aria-labelledby="bulan" className="rise-3 space-y-1">
         <div className="flex items-end justify-between gap-3">
           <h2 id="bulan" className="text-lg font-semibold tracking-[-0.01em]">{formatMonth(o.month)}</h2>
           <Link className="link inline-flex min-h-11 items-center gap-1 text-sm" href="/arus-kas">Arus kas <ArrowRight aria-hidden size={15} /></Link>
@@ -176,7 +176,9 @@ async function Summary() {
         </StatCards>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      {jar.get("wt-setup")?.value !== "tutup" && <Setup o={o} />}
+
+      <div className="grid gap-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="perhatian" className="card space-y-2">
           <div className="flex items-end justify-between gap-3">
             <h2 id="perhatian" className="text-lg font-semibold tracking-[-0.01em]">Perlu perhatian</h2>
@@ -208,7 +210,7 @@ async function Summary() {
           </div>
           {o.health.score === null ? <p className="text-muted">Catat pemasukan dan pengeluaran satu bulan agar skor bisa dihitung.</p> : (
             <>
-              <p className="font-display text-6xl leading-none num">{o.health.score}<span className="ml-1 font-sans text-base text-muted">/100</span></p>
+              <p className="font-semibold tracking-tight text-4xl leading-none num">{o.health.score}<span className="ml-1 font-sans text-base text-muted">/100</span></p>
               <ul className="space-y-3">
                 {[...o.health.parts].sort((a, b) => a.score - b.score).slice(0, 3).map((p) => (
                   <li key={p.label} className="space-y-1.5">
@@ -246,7 +248,7 @@ async function Summary() {
                 return (
                   <li key={l.id} className="flex items-center gap-3 py-3">
                     <div className="w-12 shrink-0 text-center">
-                      <p className="font-display text-2xl leading-none num">{Number(l.due!.slice(8))}</p>
+                      <p className="font-semibold text-xl leading-none num">{Number(l.due!.slice(8))}</p>
                       <p className="text-[11px] text-muted uppercase">{new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "UTC" }).format(new Date(`${l.due}T00:00:00Z`))}</p>
                     </div>
                     <div className="min-w-0 flex-1">

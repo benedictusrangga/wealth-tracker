@@ -189,16 +189,10 @@ summary::-webkit-details-marker { display: none; }
 @media (forced-colors: active) { .meter-fill { background: Highlight; } }
 
 .workspace {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.rail {background:#103d36;color:#fffaf0;--muted:#c5d9cf;--line:#40645c;--accent:#bce4bc;--ink:#fffaf0;--sunk:#245147;--surface:#103d36;--on-accent:#103d36}
-.rail details {--accent-soft:#285748;--negative:#ffb7a9}
-.rail nav a[aria-current] {background:#d6edcf;color:#103d36;--accent:#103d36}
-.rail .eyebrow {letter-spacing:.1em;font-size:12px}
 .workspace .card,.metrics,.workspace .input {min-width:0}
 .workspace details.card[open] {border-color:var(--control)}
-.workspace .card {box-shadow:0 2px 3px #18352b04}
 .workspace .rows > :is(li,tr):hover {background:var(--sunk)}
 .workspace .metrics {border-radius:12px}
-.metrics>div:first-child {background:var(--accent-soft)}
 .metrics dt {font-size:14px;font-weight:500}
 .metrics dd:first-of-type {letter-spacing:-.035em}
 .workspace .segmented {max-width:100%;flex-wrap:wrap}

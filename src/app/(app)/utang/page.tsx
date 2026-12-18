@@ -65,7 +65,7 @@ async function Loans() {
               <li key={l.id} className="card flex flex-col gap-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate font-medium">{l.name}</h3>
+                    <h3 className="text-lg font-semibold tracking-tight">{l.name}</h3>
                     <p className="text-[13px] text-muted">{LOAN_KINDS[l.kind as keyof typeof LOAN_KINDS]}{l.annual_rate > 0 && ` · bunga ${formatPercent(l.annual_rate, 2)} per tahun`}</p>
                   </div>
                   <Badge tone={st.tone}>{st.text}</Badge>
@@ -79,13 +79,13 @@ async function Loans() {
                   <p className="text-[13px] text-muted">{formatPercent(paid, 0)} dari <Money value={l.opening_principal} /> sudah terbayar</p>
                 </div>
                 {l.due && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl bg-sunk px-4 py-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sunk px-4 py-3 text-sm">
                     <span className="text-muted">{l.unpaid > 0.5 ? "Jatuh tempo" : "Berikutnya"} {formatDate(l.due)}</span>
-                    <span className="font-medium"><Money value={l.unpaid > 0.5 ? l.unpaid : l.payment} /></span>
+                    <span className="text-base font-semibold"><Money value={l.unpaid > 0.5 ? l.unpaid : l.payment} /></span>
                   </div>
                 )}
                 {l.remaining > 0 && l.interest >= l.monthly_payment && <p className="rounded-xl bg-negative-soft px-4 py-3 text-sm text-negative">Cicilan tidak menutup bunga, jadi pokoknya tidak berkurang.</p>}
-                <div className="mt-auto flex flex-wrap gap-2">
+                <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
                   {l.remaining > 0 && (
                     <Modal title={`Bayar ${l.name}`} className="btn" trigger="Catat pembayaran">
                       <ActionForm action={addPayment} hidden={{ liability_id: l.id }}>

@@ -28,12 +28,12 @@ const GROUPS = [
 const MAIN = at("/", "/aset", "/arus-kas");
 const REST = ITEMS.filter((i) => !MAIN.includes(i));
 const ITEM =
-  "group flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[14px] text-muted transition-colors duration-150 hover:bg-sunk hover:text-ink aria-[current=page]:bg-sunk aria-[current=page]:font-medium aria-[current=page]:text-ink";
+  "group flex min-h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] text-muted transition-colors duration-150 hover:bg-sunk hover:text-ink aria-[current=page]:bg-sunk aria-[current=page]:font-medium aria-[current=page]:text-ink";
 
 export function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Menu utama" className="flex-1 space-y-6 overflow-y-auto px-1 pt-8">
+    <nav aria-label="Menu utama" className="flex-1 space-y-5 overflow-y-auto px-1 pt-6">
       {GROUPS.map((group) => (
         <div key={group.title}>
           <p className="eyebrow px-3 pb-2">{group.title}</p>
@@ -52,7 +52,7 @@ export function Nav() {
   );
 }
 
-const TAB = "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted transition-colors aria-[current=page]:text-accent";
+const TAB = "flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-muted transition-colors aria-[current=page]:text-accent";
 
 export function BottomNav() {
   const path = usePathname();
@@ -65,7 +65,7 @@ export function BottomNav() {
     </li>
   );
   return (
-    <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
       <ul className="grid grid-cols-5 items-center">
         {tab(MAIN[0], path === "/")}
         {tab(MAIN[1], path === "/aset")}

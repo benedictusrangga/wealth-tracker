@@ -55,10 +55,10 @@ async function Goals() {
               <li key={g.id} className="card flex flex-col gap-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="truncate font-medium">{g.name}</h3>
+                    <h3 className="text-lg font-semibold tracking-tight">{g.name}</h3>
                     <p className="text-[13px] text-muted">{GOAL_KINDS[g.kind as keyof typeof GOAL_KINDS]} · target {formatDate(g.target_date)}</p>
                   </div>
-                  <Badge tone={tone}>{g.done ? "Tercapai" : g.late ? "Tanggal terlewat" : short ? "Setoran kurang" : "Sesuai rencana"}</Badge>
+                  <Badge tone={g.complete ? tone : "warn"}>{!g.complete ? "Data sebagian" : g.done ? "Tercapai" : g.late ? "Tanggal terlewat" : short ? "Setoran kurang" : "Sesuai rencana"}</Badge>
                 </div>
                 <div className="space-y-2">
                   <div className="flex items-baseline justify-between gap-3">
@@ -66,14 +66,14 @@ async function Goals() {
                     <p className="text-sm font-medium num">{formatPercent(Math.min(percent, 100), 0)}</p>
                   </div>
                   <Meter value={percent} label={`Progres ${g.name}`} tone={g.done ? "good" : "accent"} />
-                  <p className="text-[13px] text-muted">Target <Money value={g.target_amount} /> · Sisa <Money value={Math.max(0, g.target_amount - g.current)} /></p>
+                  <p className="text-[13px] text-muted">Target <Money value={g.target_amount} />{g.complete && <> · Sisa <Money value={Math.max(0, g.target_amount - g.current)} /></>}</p>
                 </div>
                 <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line text-sm *:bg-sunk *:px-4 *:py-3">
                   <div><dt className="text-[13px] text-muted">Rencana per bulan</dt><dd className="font-medium"><Money value={g.monthly_plan} /></dd></div>
-                  <div><dt className="text-[13px] text-muted">Perlu per bulan</dt><dd className={`font-medium ${short ? "text-warning" : ""}`}>{g.done ? "Sudah tercapai" : g.late ? "Tanggal terlewat" : <Money value={g.required} />}</dd></div>
+                  <div><dt className="text-[13px] text-muted">Perlu per bulan</dt><dd className={`font-medium ${short ? "text-warning" : ""}`}>{!g.complete ? "Belum tersedia" : g.done ? "Sudah tercapai" : g.late ? "Tanggal terlewat" : <Money value={g.required} />}</dd></div>
                 </dl>
                 {!g.complete && <p className="text-[13px] text-warning">Sebagian sumber dana belum punya harga atau kurs.</p>}
-                <div className="mt-auto flex flex-wrap gap-2">
+                <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
                   <Modal title={`Sumber dana ${g.name}`} trigger={<><Wallet aria-hidden size={16} />Sumber dana ({g.allocations.length})</>}>
                     {g.allocations.length > 0 && (
                       <ul className="rows">

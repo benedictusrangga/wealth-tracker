@@ -21,8 +21,9 @@ async function Import() {
     supabase.from("import_batches").select("id, filename, created_at").order("created_at", { ascending: false }).order("id").range(from, to));
   return (
     <>
-      <AiCapture accounts={accounts} categories={categories} sources={["mutasi"]} />
+
       <ImportForm accounts={accounts} />
+      <AiCapture accounts={accounts} categories={categories} sources={["mutasi"]} />
       {batches.length > 0 && (
         <section className="space-y-3">
           <SectionTitle description="Membatalkan impor menghapus semua transaksi dari file itu.">Riwayat impor</SectionTitle>

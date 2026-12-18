@@ -1,0 +1,131 @@
+/* Only the workspace inherits the application preference. */
+.workspace {
+  color-scheme: light dark;
+  --page: light-dark(#f7f7f2, #171819);
+  --surface: light-dark(#fff, #212325);
+  --sunk: light-dark(#f1f2ee, #2c2e31);
+  --navigation: light-dark(#fbfbf8, #1c1d1f);
+  --selected: light-dark(#e4eee7, #303d37);
+  --ink: light-dark(#232723, #f5f3ec);
+  --muted: light-dark(#5d625d, #b9bcb9);
+  --line: light-dark(#e0e2dc, #3a3c3e);
+  --control: light-dark(#818780, #81868a);
+  --accent: light-dark(#104e42, #a2d8c0);
+  --accent-hover: light-dark(#093d34, #c1e8d6);
+  --accent-soft: light-dark(#e7f1ec, #273e36);
+  --on-accent: light-dark(#fff, #102c24);
+  --positive: light-dark(#117046, #7adeab);
+  --negative: light-dark(#a63734, #ffaaa4);
+  --warning: light-dark(#82510d, #edc27e);
+  --info: light-dark(#345e82, #accdf2);
+  --positive-soft: light-dark(#e5f6ea, #20392c);
+  --negative-soft: light-dark(#fcebea, #432d30);
+  --warning-soft: light-dark(#fcf1da, #413524);
+  --info-soft: light-dark(#edf4fa, #283747);
+  --series-1: light-dark(#216450, #8bcbb3);
+  --series-2: light-dark(#416c99, #95bce6);
+  --series-3: light-dark(#b35939, #e9a184);
+  --series-4: light-dark(#976616, #dcbb77);
+  --series-5: light-dark(#765787, #c7a9db);
+  --series-6: light-dark(#676864, #b5b5ac);
+  --overlay: light-dark(#16181266, #060708aa);
+  --gutter: clamp(16px, 2.5vw, 40px);
+  background: var(--page);
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+html[data-theme="light"] .workspace { color-scheme: light }
+html[data-theme="dark"] .workspace { color-scheme: dark }
+.workspace .theme-night { display:none }
+html[data-theme="dark"] .workspace .theme-day { display:none }
+html[data-theme="dark"] .workspace .theme-night { display:block }
+@media (prefers-color-scheme:dark) {
+  html:not([data-theme="light"]) .workspace .theme-day { display:none }
+  html:not([data-theme="light"]) .workspace .theme-night { display:block }
+}
+.workspace .theme-list { box-shadow: 0 10px 28px #0002 }
+.workspace .theme-list label:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:1px }
+.workspace .rail { background:var(--navigation) }
+.workspace .rail nav a[aria-current] { background:var(--selected); color:var(--accent); font-weight:600 }
+.workspace .rail nav a[aria-current] svg { stroke-width:2.3 }
+.workspace .eyebrow { letter-spacing:.08em; font-weight:600 }
+.workspace > div > header, .workspace #isi { padding-inline:var(--gutter) }
+.workspace > div > header { background:var(--navigation) }
+.workspace :is(.btn,.btn-danger,.btn-line,.btn-quiet,.chip):disabled {
+  opacity:1; background:var(--sunk); color:var(--muted); border:1px dashed var(--control);
+}
+.workspace .input { border-radius:8px }
+.workspace .label { font-size:14px; color:var(--ink) }
+.workspace .input[aria-invalid=true] { box-shadow:0 0 0 2px var(--negative-soft) }
+.workspace .modal { border-radius:14px; color-scheme:inherit }
+.workspace .modal h2, .workspace h2.font-medium { font-family:inherit; font-size:1.125rem; font-weight:600; letter-spacing:-.02em }
+.workspace .card { border-radius:14px }
+.workspace .metrics { background:var(--surface); gap:0 }
+.workspace .metrics > div { border-inline-start:1px solid var(--line); padding:18px 20px }
+.workspace .metrics > div:first-child { border:0 }
+.workspace .metrics dd:first-of-type { font-size:clamp(17px,1.55vw,23px) }
+.workspace .metrics dd + dd { color:var(--muted); margin-top:5px }
+.workspace .rows tr :is(th,td) { padding-block:10px }
+.workspace .chip { max-width:100%; white-space:normal; overflow-wrap:anywhere }
+.workspace .segmented { background:var(--sunk); border-color:transparent }
+.workspace .segmented > [aria-pressed=true] { background:var(--surface); color:var(--accent); font-weight:600; box-shadow:0 1px 3px #0002 }
+.workspace .welcome-line { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.workspace .welcome-line p { order:1; text-transform:none; letter-spacing:0; font-weight:400; font-size:14px }
+.workspace .overview { display:grid; grid-template-columns:minmax(0, 39%) minmax(0,1fr); padding:22px 26px 14px; gap:24px }
+.workspace .overview > div:first-child { flex-direction:column; align-items:stretch; justify-content:center; padding-bottom:12px; gap:24px }
+.workspace .overview > div:first-child > div > p { font-size:clamp(30px,3vw,46px) }
+.workspace .overview dl { border-top:1px solid var(--line); padding-top:18px; column-gap:24px }
+.workspace .overview dl > div { border:0; padding:0 }
+.workspace .overview dl dd { font-size:clamp(16px,1.25vw,20px); letter-spacing:-.025em }
+.workspace .overview > div:last-child { min-width:0; border:0; padding:0 }
+.workspace .overview .segmented button { padding-inline:10px; min-height:34px; min-width:38px }
+.workspace .overview .trend-plot { height:154px }
+.workspace .overview summary { min-height:34px; justify-content:flex-end; gap:8px }
+.workspace .overview summary::after { content:"+"; font-size:18px }
+.workspace .overview [open] summary::after { content:"−" }
+.workspace .recharts-tooltip-wrapper { color:var(--ink) }
+html[data-privat] .workspace :is(.recharts-tooltip-wrapper,.recharts-yAxis) { filter:blur(6px) }
+@media(max-width:1023px){
+  .workspace .metrics > div:nth-child(odd) { border-left:0 }
+  .workspace .metrics > div:nth-child(n+3) { border-top:1px solid var(--line) }
+}
+@media(max-width:900px) {
+  .workspace .overview { grid-template-columns:1fr; gap:16px }
+  .workspace .overview > div:first-child { flex-direction:row; align-items:center; justify-content:space-between; padding:0 }
+  .workspace .overview dl { border:none; padding:0 }
+}
+@media(max-width:639px){
+  .workspace > div > header { padding-inline:12px; gap:2px }
+  .workspace .welcome-line { display:block }
+  .workspace .welcome-line h1 { font-size:2rem }
+  .workspace .overview { padding:18px 16px 10px }
+  .workspace .overview > div:first-child { gap:14px }
+  .workspace .overview dl { width:100%; justify-content:space-between; gap:8px }
+  .workspace .overview .trend-plot { height:132px }
+  .workspace .overview .segmented { width:100% }
+  .workspace .overview .segmented button { flex:1; min-height:40px }
+  .workspace .metrics > div { padding:14px 12px }
+  .workspace .modal { border-radius:16px 16px 0 0 }
+  .workspace .theme-list { right:-42px }
+}
+@media(max-width:389px) { .workspace>div>header>a span { display:none } }
+
+.workspace .card:has(> .rows) { min-width:0 }
+.workspace .modal .input, .workspace .modal select { min-width:0; max-width:100% }
+.workspace .segmented[aria-label="Jenis transaksi"] > button { padding-inline:4px; white-space:normal }
+.workspace .segmented > [aria-pressed=true] { outline:1px solid var(--control); outline-offset:-1px }
+.workspace .segmented > [aria-pressed=true]:focus-visible { outline:2px solid var(--accent); outline-offset:1px }
+.workspace .metrics dd + dd .money { display:inline-block }
+.workspace .metrics dd + dd :is(.text-warning,.text-negative) { font-weight:500 }
+.workspace .overview .segmented { padding:3px }
+.workspace .card .rows a:focus-visible { outline-offset:-3px }
+.workspace :is(select,button,summary,a,input,textarea) { scroll-margin-block:12px }
+.workspace .modal [aria-busy=true] { cursor:progress }
+@media(max-width:639px) {
+  .workspace .overview h3 { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .workspace .overview > div:last-child > div:first-child { justify-content:flex-end }
+  .workspace .metrics dd + dd .money { display:block }
+  .workspace .metrics dd:first-of-type { font-size:clamp(15px,4.3vw,18px) }
+  .workspace .modal { max-height:90dvh }
+  .workspace .modal > div { padding-inline:16px }
+}

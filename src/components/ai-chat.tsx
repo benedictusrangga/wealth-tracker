@@ -36,7 +36,7 @@ export function AiChat() {
   return (
     <section className="card space-y-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent"><Sparkles size={17} /></span>
+        <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-(--info-soft) text-(--info)"><Sparkles size={17} /></span>
         <div>
           <h2 className="font-medium">Tanya asisten</h2>
           <p className="text-[13px] text-muted">Jawaban memakai angka keuangan Anda sendiri.</p>
@@ -45,7 +45,7 @@ export function AiChat() {
       <div className="space-y-3" aria-live="polite">
         {messages.map((m, i) => (
           <p key={i} className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "ml-auto rounded-br-md bg-accent text-on-accent" : "rounded-bl-md bg-sunk"}`}>
-            <span className="sr-only">{m.role === "user" ? "Anda: " : "Asisten: "}</span>{m.text}
+            <span className="mb-1 block text-xs font-semibold">{m.role === "user" ? "Anda" : "Asisten AI"}</span>{m.text}
           </p>
         ))}
         {pending && <p className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md bg-sunk px-4 py-3 text-sm text-muted"><span className="skeleton size-2 rounded-full" /><span className="skeleton size-2 rounded-full" /><span className="skeleton size-2 rounded-full" /><span className="sr-only">Asisten sedang menulis</span></p>}
@@ -61,7 +61,7 @@ export function AiChat() {
         <input id="ai-question" className="input flex-1" maxLength={2000} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Tanya tentang keuangan Anda…" autoComplete="off" />
         <button className="btn" disabled={pending || !input.trim()}>Kirim</button>
       </form>
-      <p className="text-[12px] text-muted">Ringkasan angka keuangan Anda (tanpa email) dikirim ke Google Gemini. Jawaban AI bisa keliru dan bukan nasihat keuangan atau investasi.</p>
+      <p className="text-[13px] text-muted">Ringkasan angka keuangan Anda (tanpa email) dikirim ke Google Gemini. Jawaban AI bisa keliru dan bukan nasihat keuangan atau investasi.</p>
     </section>
   );
 }
@@ -74,7 +74,7 @@ export function NewsSummary({ feeds }: { feeds: { topic: string; titles: string[
   return (
     <section className="card space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-3 font-medium"><span aria-hidden className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent"><Sparkles size={17} /></span>Ringkasan AI</h2>
+        <h2 className="flex items-center gap-3 font-medium"><span aria-hidden className="grid size-9 place-items-center rounded-xl bg-(--info-soft) text-(--info)"><Sparkles size={17} /></span>Ringkasan AI</h2>
         <button
           className="btn-line" disabled={pending}
           onClick={() => start(async () => {
@@ -93,7 +93,7 @@ export function NewsSummary({ feeds }: { feeds: { topic: string; titles: string[
         {summary && <p className="text-sm leading-relaxed whitespace-pre-wrap">{summary}</p>}
         {error && <p className="text-sm text-negative">{error}</p>}
       </div>
-      {summary && <p className="text-[12px] text-muted">Dibuat AI dari judul berita saja; bisa keliru. Bukan saran beli atau jual.</p>}
+      {summary && <p className="text-[13px] text-muted">Dibuat AI dari judul berita saja; bisa keliru. Bukan saran beli atau jual.</p>}
     </section>
   );
 }

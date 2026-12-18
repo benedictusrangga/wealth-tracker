@@ -79,7 +79,7 @@ async function Cashflow({ searchParams }: Props) {
         </nav>
         <div className="flex items-center gap-2">
           {month !== o.month && <Link className="btn-quiet" href="/arus-kas">Bulan ini</Link>}
-          <Link className="btn" href="/catat"><Plus aria-hidden size={17} />Catat</Link>
+          <Link className="btn lg:hidden" href="/catat"><Plus aria-hidden size={17} />Catat</Link>
         </div>
       </div>
 

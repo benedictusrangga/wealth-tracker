@@ -39,7 +39,7 @@ function priceStatus(h: H): { tone: "good" | "warn" | "bad" | "neutral"; label: 
   if (h.price === null) return { tone: "bad", label: "Belum ada harga" };
   if (h.idr === null) return { tone: "warn", label: "Kurs belum ada" };
   if (h.price_mode === "manual") return { tone: "neutral", label: "Harga manual" };
-  return h.live ? { tone: "good", label: "Harga terkini" } : { tone: "warn", label: "Harga tersimpan · cek tanggal" };
+  return h.live ? { tone: "good", label: "Harga terkini" } : { tone: "warn", label: "Harga cadangan" };
 }
 const DOT = { good: "bg-positive", warn: "bg-warning", bad: "bg-negative", neutral: "bg-control" };
 
@@ -50,13 +50,13 @@ function Holding({ h, o }: { h: H; o: Overview }) {
   return (
     <li>
       <details className="group">
-        <summary className={`${ROW} min-h-16 cursor-pointer list-none px-5 py-3 transition-colors hover:bg-sunk md:px-6`}>
+        <summary className={`${ROW} min-h-16 cursor-pointer list-none px-4 py-3 hover:bg-sunk transition-colors hover:bg-sunk md:px-6`}>
           <div className="min-w-0">
-            <h4 className="truncate font-medium">{h.name}</h4>
+            <h4 className="font-semibold">{h.name}</h4>
             <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
               <span className="font-medium tracking-wide">{h.symbol}</span>
               <span aria-hidden>·</span>
-              <span aria-hidden className={`size-1.5 rounded-full ${DOT[status.tone]}`} />{status.label}
+              <span aria-hidden className={`size-1.5 rounded-full ${DOT[status.tone]}`} />{status.label}{!h.live && h.priceAt && h.price !== null && <span>· {formatDate(h.priceAt.slice(0, 10))}</span>}
             </p>
           </div>
           <p className="hidden text-right text-sm num md:block">{h.pos ? formatNumber(h.pos.quantity) : "–"}</p>
@@ -187,7 +187,7 @@ async function Assets() {
             {o.accounts.map((a) => {
               const Icon = KIND_ICON[a.kind];
               return (
-                <li key={a.id} className="card flex flex-col gap-4 p-5 md:p-5">
+                <li key={a.id} className="card flex flex-col gap-3 p-4 md:p-5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-3">
                       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-sunk text-accent"><Icon size={17} strokeWidth={1.8} /></span>
