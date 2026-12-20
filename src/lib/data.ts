@@ -8,6 +8,7 @@ import {
 } from "./finance";
 import { formatRupiah, todayJakarta } from "./format";
 import { ASSET_CLASSES } from "./labels";
+import { readPrices, shared } from "./market/store";
 import { getQuote, getRates, type AssetClass } from "./prices";
 import { createClient } from "./supabase/server";
 
@@ -99,18 +100,22 @@ export const getOverview = cache(async () => {
     return { ...a, idr: a.balance === 0 ? 0 : idr };
   });
 
+  const prices = await readPrices(rows);
   const holdings = await Promise.all(rows.map(async (h) => {
     const own = trades.filter((t) => t.holding_id === h.id);
     const pos = position(own);
     const quote = h.price_mode === "auto" && pos && pos.quantity > 0
-      ? await getQuote(h.asset_class, h.symbol, h.currency, fx) : null;
-    const price = quote?.price ?? h.last_price;
+      ? await getQuote(h.asset_class, h.symbol, h.currency, fx, prices) : null;
+    const useQuote = quote && !(shared && h.last_price !== null && h.last_price_at && Date.parse(h.last_price_at) > Date.parse(quote.at));
+    const price = useQuote ? quote.price : h.last_price;
     const value = pos && price !== null ? pos.quantity * price : null;
     const idr = pos && pos.quantity === 0 ? 0 : value === null ? null : convert(value, h.currency, "IDR", rates);
     return {
       ...h, trades: own, pos, price, value, idr,
-      priceAt: quote?.at ?? h.last_price_at,
-      live: quote !== null,
+      priceAt: useQuote ? quote.at : h.last_price_at,
+      live: Boolean(useQuote && !quote.stale),
+      daily: shared,
+      stale: shared && h.price_mode === "auto" && !!pos && pos.quantity > 0 && price !== null && (!useQuote || quote.stale),
       profit: pos && value !== null ? value - pos.cost : null,
     };
   }));
@@ -192,7 +197,7 @@ export const getOverview = cache(async () => {
   });
 
   return {
-    today, month, accounts: cash, holdings, loans, goals, fxAt: fx?.at ?? null, issues,
+    today, month, accounts: cash, holdings, loans, goals, staleMarket: fx?.stale || holdings.some(h => h.stale), daily: shared, fxAt: fx?.at ?? null, issues,
     assets, liabilities, netWorth: assets - liabilities, allocation, now, before, base: base.length, usesCurrentMonth: !past.length,
     free: { value: free, income: now.income, expense: now.expense, principalPaid, unpaidDues, goalPlans },
     health: healthScore(health), actions, empty: !accounts.length && !holdings.length && !loans.length,

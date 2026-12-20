@@ -130,7 +130,7 @@ async function Summary() {
   const supabase = await createClient();
   after(async () => {
     // Nilai yang belum lengkap tidak masuk tren.
-    if (o.issues === 0) {
+    if (o.issues === 0 && !o.staleMarket) {
       await supabase.from("net_worth_snapshots").upsert(
         { day: o.today, assets: o.assets.toFixed(2), liabilities: o.liabilities.toFixed(2) }, { onConflict: "user_id,day" },
       );
@@ -141,7 +141,7 @@ async function Summary() {
   });
 
   const trend = snapshots.filter((s) => s.day < o.today).map((s) => ({ day: s.day, value: s.assets - s.liabilities }));
-  if (o.issues === 0) trend.push({ day: o.today, value: o.netWorth });
+  if (o.issues === 0 && !o.staleMarket) trend.push({ day: o.today, value: o.netWorth });
   const rate = o.now.income > 0 ? (o.now.savings / o.now.income) * 100 : null;
   const before = o.before;
   const bills = o.loans
@@ -152,6 +152,9 @@ async function Summary() {
   return (
     <>
       <Greeting name={name} />
+      {o.daily && <p className="text-sm text-muted">{o.staleMarket
+        ? "Sebagian harga atau kurs belum diperbarui. Nilai memakai data terakhir dan belum masuk tren hari ini."
+        : "Nilai aset otomatis memakai data harian. Waktu harga tersedia di halaman Aset."}</p>}
 
       <div className="rise-2">
         <NetWorthHero compact series={trend} netWorth={o.netWorth} assets={o.assets} liabilities={o.liabilities} issues={o.issues} />

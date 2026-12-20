@@ -21,13 +21,13 @@ const one = async (sql: string) => (await rowsOf<{ id: string }>(sql))[0].id;
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(`
-    create role anon; create role authenticated;
+    create role service_role bypassrls; create role anon; create role authenticated;
     create schema auth; grant usage on schema auth to anon, authenticated;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
   `);
-  for (const file of ["20261203000001_fondasi", "20261203000002_mvp"]) {
+  for (const file of ["20261203000001_fondasi", "20261203000002_mvp","20261218000001_market"]) {
     await db.exec(readFileSync(`supabase/migrations/${file}.sql`, "utf8"));
   }
   await db.exec(`insert into auth.users values ('${A}', '{}'), ('${B}', '{}')`);
@@ -159,4 +159,52 @@ it("menghapus pengguna menghapus semua datanya", async () => {
   await db.exec("reset role");
   await db.exec(`delete from auth.users where id = '${A}'`);
   expect(await rowsOf(`select 1 from transactions where user_id = '${A}'`)).toEqual([]);
+});
+
+it("shares active symbols without owners, and denies user access to worker data", async () => {
+  for (const user of [A,B]) {
+    const { holding } = await seed(user);
+    await db.exec(`insert into asset_transactions(holding_id,side,quantity,price,currency,occurred_on)
+      values('${holding}','buy',1,100,'IDR',current_date)`);
+  }
+  await db.exec("set local role service_role");
+  expect(await rowsOf("select * from market_targets()")).toEqual([{asset_class:"crypto",symbol:"BTC",automatic:true}]);
+  await as(A);
+  expect(await rowsOf("select has_function_privilege('market_targets()', 'execute') as ok, has_table_privilege('market_jobs','select') as access"))
+    .toEqual([{ok:false,access:false}]);
+  await as(null);
+  await expect(rowsOf("select * from market_prices")).rejects.toThrow(/permission denied/);
+});
+
+it("reserves each article version once, shares summaries, and enforces daily limits", async () => {
+  await db.exec("set local role service_role");
+  await db.exec(`insert into market_articles values ('a','https://example.org','Title','Publisher',now(),'v1');
+    insert into market_topics values ('saham BBCA','a'),('saham BBRI','a')`);
+  const pending = "select id from market_pending('cfg')";
+  expect(await rowsOf(pending)).toHaveLength(1);
+  const claim = `select * from market_claim('ai','[{"key":"a:v1:cfg","slot":"1"}]')`;
+  expect(await rowsOf(claim)).toHaveLength(1);
+  expect(await rowsOf(claim.replace('"1"','"2"'))).toHaveLength(0);
+  expect(await rowsOf(pending)).toHaveLength(0);
+  await db.exec("insert into market_analysis values ('a','v1','cfg','Pasar','Title')");
+  const feed = "select summary from market_feed(array['saham BBCA','saham BBRI'],'cfg')";
+  expect(await rowsOf(feed)).toEqual([{summary:"Title"},{summary:"Title"}]);
+  await db.exec("update market_articles set version='v2'");
+  expect(await rowsOf(feed)).toEqual([{summary:null},{summary:null}]);
+  expect(await rowsOf(pending)).toHaveLength(1);
+  await db.exec("update market_budget set used=12");
+  expect(await rowsOf(claim.replace('v1','v2'))).toHaveLength(0);
+});
+
+it("backs off failures, caps attempts and permits a new price slot", async () => {
+  await db.exec("set local role service_role");
+  const claim = `select * from market_claim('price','[{"key":"BBCA","slot":"1"}]')`;
+  for (let i=0; i<3; i++) {
+    expect(await rowsOf(claim)).toHaveLength(1);
+    expect(await rowsOf(claim)).toHaveLength(0);
+    await db.exec("update market_jobs set retry_at=now()-interval '1 hour'");
+  }
+  expect(await rowsOf(claim)).toHaveLength(0);
+  expect(await rowsOf(claim.replace('"1"','"2"'))).toHaveLength(1);
+  await db.exec("select market_cleanup()");
 });

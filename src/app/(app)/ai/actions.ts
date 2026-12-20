@@ -129,6 +129,7 @@ const headlinesSchema = z.array(z.object({ topic: z.string().max(120), titles: z
 
 export async function summarizeNews(input: z.input<typeof headlinesSchema>): Promise<Result<{ summary: string }>> {
   return guard(async () => {
+    if (process.env.MARKET_MODE === "shared") throw new AiError("Analisis berita tersedia melalui pembaruan terjadwal.");
     const parsed = headlinesSchema.safeParse(input);
     if (!parsed.success) throw new AiError("Tidak ada berita untuk diringkas.");
     const summary = await generateText({

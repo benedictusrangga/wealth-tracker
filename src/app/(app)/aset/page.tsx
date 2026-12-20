@@ -39,7 +39,7 @@ function priceStatus(h: H): { tone: "good" | "warn" | "bad" | "neutral"; label: 
   if (h.price === null) return { tone: "bad", label: "Belum ada harga" };
   if (h.idr === null) return { tone: "warn", label: "Kurs belum ada" };
   if (h.price_mode === "manual") return { tone: "neutral", label: "Harga manual" };
-  return h.live ? { tone: "good", label: "Harga terkini" } : { tone: "warn", label: "Harga cadangan" };
+  return h.live ? { tone: "good", label: h.daily ? "Harga harian" : "Harga terkini" } : { tone: "warn", label: h.stale ? "Harga lama" : "Harga cadangan" };
 }
 const DOT = { good: "bg-positive", warn: "bg-warning", bad: "bg-negative", neutral: "bg-control" };
 
@@ -56,7 +56,7 @@ function Holding({ h, o }: { h: H; o: Overview }) {
             <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
               <span className="font-medium tracking-wide">{h.symbol}</span>
               <span aria-hidden>·</span>
-              <span aria-hidden className={`size-1.5 rounded-full ${DOT[status.tone]}`} />{status.label}{!h.live && h.priceAt && h.price !== null && <span>· {formatDate(h.priceAt.slice(0, 10))}</span>}
+              <span aria-hidden className={`size-1.5 rounded-full ${DOT[status.tone]}`} />{status.label}{(!h.live || h.daily) && h.priceAt && h.price !== null && <span>· {formatDate(h.priceAt.slice(0, 10))}</span>}
             </p>
           </div>
           <p className="hidden text-right text-sm num md:block">{h.pos ? formatNumber(h.pos.quantity) : "–"}</p>
@@ -83,7 +83,7 @@ function Holding({ h, o }: { h: H; o: Overview }) {
             <Stat label="Untung terealisasi" value={h.pos ? <Money value={h.pos.realized} currency={h.currency} signed /> : "–"} />
           </dl>
           <p className="text-[13px] text-muted">
-            {h.price_mode === "manual" ? "Harga diisi manual" : h.live ? "Harga otomatis" : h.pos?.quantity === 0 ? "Tidak dimiliki lagi" : "Harga otomatis gagal dimuat, memakai harga tersimpan"}
+            {h.price_mode === "manual" ? "Harga diisi manual" : h.stale ? "Pembaruan tertunda, memakai harga terakhir" : h.live ? (h.daily ? "Harga harian" : "Harga otomatis") : h.pos?.quantity === 0 ? "Tidak dimiliki lagi" : "Harga otomatis gagal dimuat, memakai harga tersimpan"}
             {h.priceAt && `, per ${formatDateTime(h.priceAt)}`}{h.idr === null && h.value !== null && ". Nilai rupiah muncul setelah kurs tersedia"}.
           </p>
           <div className="flex flex-wrap gap-2">

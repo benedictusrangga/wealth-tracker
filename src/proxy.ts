@@ -6,6 +6,7 @@ import { redirectTarget } from "@/lib/routing";
 
 /** Memperbarui sesi dan pengalihan awal. Izin tetap diperiksa di lapisan data dan RLS. */
 export async function proxy(request: NextRequest) {
+  if (request.nextUrl.pathname === "/api/internal/market-refresh") return NextResponse.next();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
