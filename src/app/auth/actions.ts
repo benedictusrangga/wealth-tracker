@@ -23,6 +23,12 @@ function translate(code?: string) {
       return "Kata sandi terlalu lemah.";
     case "same_password":
       return "Kata sandi baru harus berbeda.";
+    case "email_address_invalid":
+      return "Alamat email ini tidak bisa dipakai. Coba email lain.";
+    case "email_address_not_authorized":
+      return "Email konfirmasi belum bisa dikirim ke alamat ini. Hubungi pengelola aplikasi.";
+    case "user_already_exists":
+      return "Email ini sudah terdaftar. Silakan masuk.";
     case "email_exists":
       return "Email ini sudah dipakai akun lain.";
     case "signup_disabled":
@@ -59,7 +65,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   });
   if (error) return { error: translate(error.code) };
   if (data.session) redirect("/");
-  return { message: "Cek email Anda, lalu buka tautan konfirmasi di browser ini." };
+  return { message: "Cek email Anda dan folder spam, lalu buka tautan konfirmasi. Jika email tidak datang, mungkin alamat ini sudah terdaftar. Coba masuk." };
 }
 
 export async function requestReset(_: FormState, form: FormData): Promise<FormState> {

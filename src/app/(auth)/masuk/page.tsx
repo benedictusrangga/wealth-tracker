@@ -11,7 +11,7 @@ async function Notice({ searchParams }: Props) {
   if ((await searchParams).info !== "tautan") return null;
   return (
     <p role="alert" className="rounded-xl bg-negative-soft px-3.5 py-2.5 text-sm text-negative">
-      Tautan tidak valid atau kedaluwarsa. Buka di browser yang sama dengan saat meminta, atau minta ulang.
+      Tautan tidak bisa dipakai. Jika baru mendaftar, email Anda mungkin sudah terkonfirmasi, jadi coba masuk. Jika mereset kata sandi, minta tautan baru.
     </p>
   );
 }
